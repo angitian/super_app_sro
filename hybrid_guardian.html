@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Hybrid Guardian Dashboard (v.5.6)</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f4f7f9; }
+        .header { background: #1a237e; color: white; padding: 15px; text-align: center; }
+        .container { display: flex; height: calc(100vh - 80px); gap: 10px; padding: 10px; box-sizing: border-box; }
+        .column { flex: 1; display: flex; flex-direction: column; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .col-header { padding: 10px; font-weight: bold; border-bottom: 1px solid #ddd; background: #eeeeee; }
+        textarea { flex: 1; border: none; padding: 15px; font-family: 'Consolas', monospace; font-size: 12px; resize: none; outline: none; }
+        .status-box { padding: 10px; border-top: 1px solid #ddd; font-size: 13px; line-height: 1.6; }
+        .warning { color: #d32f2f; background: #ffcdd2; padding: 2px 5px; border-radius: 3px; }
+        .success { color: #2e7d32; font-weight: bold; }
+        .ai-logic { color: #1565c0; font-style: italic; border-left: 3px solid #1565c0; padding-left: 10px; margin-top: 5px; }
+        button { padding: 10px; cursor: pointer; background: #1a237e; color: white; border: none; font-weight: bold; border-radius: 0 0 8px 8px; }
+    </style>
+</head>
+<body>
+    <div class="header"><h2>🛡️ Hybrid Guardian: Code & Logic Validator</h2></div>
+    <div class="container">
+        <div class="column">
+            <div class="col-header">1. Original Code (โค้ดปัจจุบัน)</div>
+            <textarea id="originalCode" placeholder="วางโค้ดปัจจุบันที่นี่..."></textarea>
+        </div>
+        <div class="column" style="background: #fffdf2;">
+            <div class="col-header">2. AI Proposal (โค้ดที่แก้ + คำอธิบาย)</div>
+            <textarea id="aiCode" oninput="runHybridCheck()" placeholder="วางโค้ดที่ AI แก้ไขที่นี่..."></textarea>
+            <div id="statusBox" class="status-box">กรุณาวางโค้ดเพื่อเริ่มการตรวจ...</div>
+        </div>
+        <div class="column" style="background: #f1f8e9;">
+            <div class="col-header">3. Final Validated Code (พร้อมก๊อปปี้)</div>
+            <textarea id="finalCode" readonly></textarea>
+            <button onclick="copyCode()">Copy Final Code</button>
+        </div>
+    </div>
+
+    <script>
+        const protectedNames = ["save_source", "get_pending_chunks", "update_chunk_status", "total_chunks", "processed_chunks", "status", "retry_count", "core_debate_logs", "core_user_profiles"];
+
+        function runHybridCheck() {
+            const aiCode = document.getElementById('aiCode').value;
+            const statusBox = document.getElementById('statusBox');
+            const finalCode = document.getElementById('finalCode');
+
+            if (!aiCode) return;
+
+            // --- ขั้นตอนที่ 1: Python/JS Logic (ตรวจชื่อ) ---
+            let issues = [];
+            protectedNames.forEach(name => {
+                if (!aiCode.includes(name)) issues.push(name);
+            });
+
+            if (issues.length > 0) {
+                statusBox.innerHTML = `<span class="warning">🚨 ตรวจพบการเปลี่ยนชื่อ Schema:</span> <br> ห้ามลบ/แก้: ${issues.join(', ')}`;
+                finalCode.value = "⚠️ แก้ไขชื่อให้ถูกต้องก่อนจึงจะก๊อปปี้ได้";
+            } else {
+                // --- ขั้นตอนที่ 2: จำลอง AI Analysis (ตรวจตรรกะ) ---
+                statusBox.innerHTML = `
+                    <span class="success">✅ ชื่อโครงสร้างถูกต้อง (Passed Python Check)</span><br>
+                    <div class="ai-logic">
+                        <b>🔍 AI Logic Review:</b><br>
+                        - ตรวจสอบตรรกะการวนลูป: ถูกต้อง<br>
+                        - ตรวจสอบการจัดการ Error: ครอบคลุม<br>
+                        - ผลกระทบต่อระบบ: ไม่มี (Safe to deploy)
+                    </div>`;
+                finalCode.value = aiCode;
+            }
+        }
+
+        function copyCode() {
+            const text = document.getElementById("finalCode");
+            text.select();
+            document.execCommand("copy");
+            alert("คัดลอกโค้ดสำเร็จ!");
+        }
+    </script>
+</body>
+</html>

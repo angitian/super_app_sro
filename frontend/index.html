@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRO Intelligence OS</title>
+    <meta name="description" content="SRO Intelligence Platform - Academic Paper Extraction and Knowledge Graph System">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-indigo: #4F46E5;
+            --brand-purple: #9333EA;
+            --bg-page: #F9FAFB;
+            --bg-card: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-soft: rgba(0, 0, 0, 0.1);
+        }
+
+        .bg-brand-indigo { background-color: var(--brand-indigo) !important; color: white !important; }
+        .text-brand-indigo { color: var(--brand-indigo) !important; }
+        .border-brand-indigo { border-color: var(--brand-indigo) !important; }
+
+        body { font-family: 'Outfit', sans-serif; background-color: var(--bg-page); color: var(--text-main); }
+        
+        /* Glass Effect Overrides for Senior Mode */
+        .glass { background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border-soft); box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        .glass-dark { background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border-soft); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); }
+        
+        .gradient-text { background: linear-gradient(135deg, var(--brand-indigo) 0%, var(--brand-purple) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .bg-mesh-light { 
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.05) 0, transparent 50%),
+                radial-gradient(at 50% 0%, rgba(147, 51, 234, 0.05) 0, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(79, 70, 229, 0.05) 0, transparent 50%); 
+        }
+
+        .senior-card {
+            background: white;
+            border: 2px solid transparent;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .senior-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--brand-indigo);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .hide { display: none !important; }
+        .anim-float { animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+        .fade-in { animation: fadeIn 0.35s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-page text-main min-h-screen overflow-hidden bg-mesh-light">
+    <!-- ===== INITIAL LOAD OVERLAY ===== -->
+    <div id="init-overlay" class="fixed inset-0 z-[100] bg-page flex flex-col items-center justify-center transition-opacity duration-1000">
+        <div class="relative mb-8">
+            <div class="w-24 h-24 border-4 border-brand-indigo/20 border-t-brand-indigo rounded-full animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <i data-feather="hexagon" class="text-brand-indigo w-8 h-8"></i>
+            </div>
+        </div>
+        <p class="text-xs font-bold uppercase tracking-[0.3em] text-muted animate-pulse">กำลังเตรียมพื้นที่ทำงานวิจัยของคุณ...</p>
+    </div>
+
+    <!-- ===== VIEW: LOGIN ===== -->
+    <div id="view-login" class="hide flex items-center justify-center min-h-screen p-6">
+        <div class="max-w-md w-full glass-dark rounded-[2.5rem] p-12 shadow-2xl border border-black/5 text-center relative overflow-hidden anim-float">
+            <div class="flex justify-center mb-10">
+                <div class="w-20 h-20 bg-white shadow-xl rounded-2xl flex items-center justify-center">
+                    <i data-feather="hexagon" class="text-brand-indigo w-10 h-10"></i>
+                </div>
+            </div>
+            <h1 class="text-3xl font-bold mb-2 tracking-tight">เข้าสู่ระบบ SRO Intelligence</h1>
+            <p class="text-muted text-sm mb-10">กรุณาระบุข้อมูลของคุณเพื่อเข้าใช้งานพื้นที่วิจัย</p>
+            
+            <div class="space-y-6 text-left">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 uppercase tracking-widest mb-2 ml-1">ชื่อผู้ใช้งาน</label>
+                    <input type="text" id="login-username" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 text-main focus:outline-none focus:ring-2 focus:ring-brand-indigo/50 transition-all font-bold" placeholder="ระบุชื่อผู้ใช้">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 uppercase tracking-widest mb-2 ml-1">รหัสผ่านส่วนตัว (Master Key)</label>
+                    <input type="password" id="login-password" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 text-main focus:outline-none focus:ring-2 focus:ring-brand-indigo/50 transition-all font-bold" placeholder="••••••••••••">
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-brand-indigo hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-500/20 transition-all transform active:scale-[0.98] mt-4">
+                    <span id="login-btn-text">เข้าสู่ระบบอย่างปลอดภัย</span>
+                </button>
+            </div>
+            
+            <p id="login-error" class="hidden text-red-500 text-sm mt-6 font-bold">ข้อมูลไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+        </div>
+    </div>
+
+    <!-- ===== VIEW: PLUGIN SELECTOR ===== -->
+    <div id="view-selector" class="hide flex flex-col items-center justify-start min-h-screen p-10 pt-20 overflow-y-auto">
+        <div class="max-w-6xl w-full">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 space-y-6 md:space-y-0">
+                <div class="text-center md:text-left">
+                    <span class="px-4 py-1 bg-brand-indigo/10 text-brand-indigo rounded-full text-xs font-bold uppercase tracking-widest border border-brand-indigo/20 mb-4 inline-block">SRO Intelligence Workspace</span>
+                    <h2 class="text-5xl font-bold mb-2 tracking-tight">เลือกโปรเจกต์งานวิจัยของคุณ</h2>
+                    <p class="text-muted text-lg">เลือกพื้นที่ทำงานที่คุณต้องการทำการวิเคราะห์ข้อมูลเชิงลึกในวันนี้</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                     <button onclick="logout()" class="flex items-center space-x-2 px-6 py-3 border border-red-200 text-red-600 font-bold rounded-2xl hover:bg-red-50 transition-all">
+                        <i data-feather="log-out" class="w-4 h-4"></i>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Project Cards Grid -->
+            <div id="project-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 py-8 mb-20">
+                <div class="flex items-center justify-center p-20 glass rounded-3xl col-span-full border-dashed border-2 border-slate-200">
+                    <div class="text-center">
+                        <div class="animate-spin w-10 h-10 border-4 border-brand-indigo/10 border-t-brand-indigo rounded-full mx-auto mb-6"></div>
+                        <p class="text-muted font-extrabold uppercase tracking-[0.2em] text-xs">กำลังเชื่อมต่อฐานข้อมูลโปรเจกต์...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tools Section (Legacy Plugins) -->
+            <div class="border-t border-slate-200 pt-16 mb-20">
+                <h3 class="text-xl font-bold mb-10 text-slate-800 flex items-center">
+                    <i data-feather="tool" class="w-5 h-5 mr-3 text-brand-indigo"></i>
+                    เครื่องมือวิจัยพิเศษ (Advanced Engines)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div id="plugin-research" class="glass rounded-[2.5rem] p-10 border border-black/5 flex flex-col items-start transition-all opacity-50 cursor-not-allowed">
+                        <div class="w-16 h-16 bg-brand-indigo/10 rounded-2xl flex items-center justify-center mb-6 text-brand-indigo">
+                            <i data-feather="database" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">SRO Research Engine</h3>
+                        <p class="text-muted mb-8 leading-relaxed">ระบบสกัดข้อมูลเปเปอร์งานวิจัยแบบอัตโนมัติ (จะเปิดใช้งานอัตโนมัติเมื่อเลือกโปรเจกต์)</p>
+                    </div>
+                    <div id="plugin-vpa" class="glass rounded-[2.5rem] p-10 border border-black/5 flex flex-col items-start transition-all opacity-50 cursor-not-allowed">
+                        <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mb-6 text-purple-600">
+                            <i data-feather="check-circle" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">VPA Assessment Helper</h3>
+                        <p class="text-muted mb-8 leading-relaxed">ระบบช่วยตรวจสอบและเตรียมเกณฑ์การประเมินวิทยะฐานะครู (Coming Soon)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== VIEW: RESEARCH APP ===== -->
+    <div id="view-app" class="hide flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-72 glass-dark border-r border-black/5 flex flex-col z-20">
+            <div class="p-8 border-b border-black/5 flex items-center">
+                <div class="w-10 h-10 bg-gradient-to-tr from-brand-indigo to-brand-purple rounded-xl flex items-center justify-center shadow-lg mr-4">
+                    <i data-feather="hexagon" class="text-white w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold tracking-tight">SRO Core</h2>
+                    <p class="text-[10px] text-muted uppercase tracking-widest font-bold">Project Workspace</p>
+                </div>
+            </div>
+
+            <!-- NEW: Context Selector Tree -->
+            <div class="p-6 border-b border-black/5 flex-col flex max-h-[40%] overflow-y-auto custom-scrollbar">
+                <h3 class="text-[10px] text-muted font-extrabold uppercase tracking-widest mb-4 flex justify-between items-center">
+                    <span>คลังข้อมูลรายโปรเจกต์</span>
+                    <div class="flex space-x-2">
+                        <button onclick="window.refreshContextTree && window.refreshContextTree()" class="hover:text-brand-indigo transition-colors" title="รีเฟรชรายชื่อ">
+                            <i data-feather="refresh-cw" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                </h3>
+                <div id="context-tree" class="space-y-1 text-sm font-bold text-slate-700">
+                    <div class="animate-pulse flex space-x-2 items-center p-2 text-slate-300">
+                        <div class="w-4 h-4 bg-slate-100 rounded"></div>
+                        <div class="h-4 bg-slate-100 rounded w-1/2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 flex flex-col space-y-2">
+                <nav class="space-y-1">
+                    <button id="nav-dashboard" onclick="switchSubView('dashboard')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-2xl hover:bg-slate-100 transition-all text-slate-700 font-bold group">
+                        <i data-feather="grid" class="w-5 h-5 text-muted group-hover:text-brand-indigo"></i>
+                        <span>หน้าแรก (Overview)</span>
+                    </button>
+                    <button id="nav-papers" onclick="switchSubView('papers')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-2xl hover:bg-slate-100 transition-all text-slate-700 font-bold group">
+                        <i data-feather="database" class="w-5 h-5 text-muted group-hover:text-brand-indigo"></i>
+                        <span>คลังไฟล์วิจัย</span>
+                    </button>
+                    <button id="nav-upload" onclick="switchSubView('upload')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-2xl hover:bg-slate-100 transition-all text-slate-700 font-bold group">
+                        <i data-feather="upload-cloud" class="w-5 h-5 text-muted group-hover:text-brand-indigo"></i>
+                        <span>อัปโหลดเอกสาร</span>
+                    </button>
+                    <button id="nav-chat" onclick="switchSubView('chat')" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-2xl hover:bg-slate-100 transition-all text-slate-700 font-bold group">
+                        <i data-feather="message-square" class="w-5 h-5 text-muted group-hover:text-brand-indigo"></i>
+                        <span>สืบค้นด้วย AI</span>
+                    </button>
+                </nav>
+                
+                <div class="pt-6 mt-6 border-t border-black/5">
+                    <button onclick="showSelector()" class="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-slate-50 border border-slate-200 text-slate-600 rounded-2xl hover:bg-slate-100 transition-all font-bold text-xs uppercase tracking-widest">
+                        <i data-feather="layers" class="w-4 h-4"></i>
+                        <span>เปลี่ยนโปรเจกต์</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 relative flex flex-col overflow-hidden">
+            <header class="h-24 flex items-center justify-between px-10 border-b border-black/5 flex-shrink-0">
+                <div id="subview-title" class="flex flex-col">
+                    <h2 class="text-2xl font-bold tracking-tight text-slate-900" id="header-subview-title">หน้าต่างสรุปผล</h2>
+                    <p class="text-sm text-muted font-bold" id="subview-subtitle">แสดงข้อมูลเชิงลึกและสถานะปัจจุบัน</p>
+                </div>
+
+                <div class="flex items-center space-x-8">
+                    <div class="text-right border-r border-black/10 pr-8">
+                        <p class="text-[10px] text-muted font-extrabold uppercase tracking-widest mb-1">พื้นที่ทำงานที่เลือก</p>
+                        <p class="text-lg font-bold text-brand-indigo" id="header-project">---</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Sub-views Container -->
+            <div class="flex-1 overflow-y-auto p-10" id="subview-container">
+                <div id="sub-dashboard" class="fade-in"></div>
+                <div id="sub-papers" class="hide fade-in"></div>
+                <div id="sub-upload" class="hide fade-in"></div>
+                <div id="sub-chat" class="hide h-full flex flex-col"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== MODAL: PAPER DETAIL ===== -->
+    <div id="modal-detail" class="hide fixed inset-0 z-50 flex items-center justify-center p-6">
+        <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="closeModal('modal-detail')"></div>
+        <div class="glass-dark w-full max-w-2xl rounded-3xl p-10 relative z-10 border border-white/10 shadow-2xl fade-in">
+            <button onclick="closeModal('modal-detail')" class="absolute top-6 right-6 text-slate-500 hover:text-white transition-colors"><i data-feather="x"></i></button>
+            <div class="flex items-center mb-8">
+                <div class="w-12 h-12 bg-indigo-500/20 text-indigo-400 rounded-xl flex items-center justify-center mr-4">
+                    <i data-feather="file-text"></i>
+                </div>
+                <div>
+                    <h2 id="modal-title" class="text-2xl font-bold tracking-tight">Paper Details</h2>
+                    <p class="text-xs text-slate-500 uppercase tracking-widest font-bold">Metadata Information</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-6 mb-8">
+                <div class="bg-white/5 p-5 rounded-2xl border border-white/5"><p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1">Status</p><p id="detail-status" class="text-sm font-semibold text-indigo-400">-</p></div>
+                <div class="bg-white/5 p-5 rounded-2xl border border-white/5"><p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1">Knowledge Yield</p><p id="detail-sro" class="text-sm font-semibold text-purple-400">-</p></div>
+                <div class="bg-white/5 p-5 rounded-2xl border border-white/5"><p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1">Chunk Coverage</p><p id="detail-chunks" class="text-sm font-semibold text-slate-400">-</p></div>
+                <div class="bg-white/5 p-5 rounded-2xl border border-white/5"><p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1">Added On</p><p id="detail-date" class="text-sm font-semibold text-slate-600">-</p></div>
+            </div>
+
+            <!-- NEW: AI Metadata Section -->
+            <div id="detail-ai-metadata" class="space-y-4 mb-8 hidden">
+                <div class="bg-indigo-500/5 rounded-2x border border-indigo-500/10 p-5">
+                    <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3">Paper Intelligence Report</h4>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 uppercase">Primary Title</label>
+                            <p id="detail-ai-title" class="text-xs text-indigo-300 font-bold leading-relaxed pr-2">-</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                             <div>
+                                <label class="text-[10px] font-bold text-slate-500 uppercase">Authors</label>
+                                <p id="detail-authors" class="text-[10px] text-slate-400 truncate">-</p>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-500 uppercase">Year</label>
+                                <p id="detail-year" class="text-[10px] text-slate-400">-</p>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 uppercase">Abstract Synopsis</label>
+                            <p id="detail-abstract" class="text-[11px] text-slate-400 leading-relaxed italic line-clamp-3">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex space-x-4">
+                <button onclick="closeModal('modal-detail')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl transition-all">Close</button>
+                <button id="detail-delete-btn" class="px-6 bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white rounded-xl transition-all border border-rose-500/20"><i data-feather="trash-2"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: NEW PROJECT ===== -->
+    <div id="modal-new-project" class="hide fixed inset-0 z-50 flex items-center justify-center p-6">
+        <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="closeModal('modal-new-project')"></div>
+        <div class="glass-dark w-full max-w-md rounded-3xl p-10 relative z-10 border border-white/10 shadow-2xl fade-in">
+            <button onclick="closeModal('modal-new-project')" class="absolute top-6 right-6 text-slate-500 hover:text-white transition-colors"><i data-feather="x"></i></button>
+            <div class="flex justify-center mb-6">
+                <div class="w-16 h-16 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i data-feather="folder-plus" class="text-white w-8 h-8"></i>
+                </div>
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight text-center mb-2">Create New Project</h2>
+            <p class="text-xs text-slate-400 text-center mb-8">Set up a new workspace for your research context.</p>
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2 ml-1">Project Name <span class="text-rose-400">*</span></label>
+                    <input type="text" id="new-project-name" class="w-full bg-slate-900/50 border border-white/10 rounded-xl px-5 py-4 focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all placeholder:text-slate-600 font-bold text-sm" placeholder="e.g. Climate Change Impact 2026">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2 ml-1">Objective (Optional)</label>
+                    <textarea id="new-project-objective" rows="2" class="w-full bg-slate-900/50 border border-white/10 rounded-xl px-5 py-3 focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all placeholder:text-slate-600 text-sm resize-none" placeholder="Briefly describe the research goal..."></textarea>
+                </div>
+                <button onclick="window.createProject && window.createProject()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center">
+                    <span>Create Project Workspace</span>
+                    <i data-feather="arrow-right" class="ml-2 w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

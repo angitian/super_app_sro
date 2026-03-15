@@ -1,0 +1,18 @@
+{
+  "context": {
+    "user_id": 1,
+    "project_id": 1,
+    "org_id": 1,
+    "plugin_key": "paper_research",
+    "plugin_id": 1
+  },
+  "payload": {
+    "folder_path": "data/raw_files",
+    "input_source": "data/raw_files/hortsci-article-p1609.pdf",
+    "settings": {
+        "deep_analysis": true,
+        "language": "th",
+        "force_reextract": true
+    }
+  }
+}

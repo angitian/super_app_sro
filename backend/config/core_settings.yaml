@@ -1,0 +1,7 @@
+standardizer:
+  threshold: 0.70
+  batch_size: 100
+  refactoring_mode: false # ปิด/เปิด โหมดรื้อถอนที่นี่ที่เดียว
+
+database:
+  main_vault_path: "data/master_vault.db"
