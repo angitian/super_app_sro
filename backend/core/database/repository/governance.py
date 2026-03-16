@@ -101,6 +101,22 @@ class GovernanceRepository:
             logger.error(f"❌ create_project Error: {e}")
             return None
 
+    async def update_project(self, user_id: int, project_id: int, project_name: str, objective: str = "") -> bool:
+        """อัปเดตข้อมูลโปรเจกต์ที่มีอยู่"""
+        query = """
+            UPDATE core_projects 
+            SET project_name = ?, objective = ?
+            WHERE id = ? AND user_id = ?
+        """
+        try:
+            with self._get_conn() as conn:
+                cursor = conn.execute(query, (project_name, objective, project_id, user_id))
+                conn.commit()
+                return cursor.rowcount > 0
+        except Exception as e:
+            logger.error(f"❌ update_project Error: {e}")
+            return False
+
     async def get_project_tree(self, user_id: int) -> List[Dict]:
         """ดึงรายการ Project พร้อม Source ทั้งหมดที่อยู่ข้างใน (Tree Structure)"""
         projects_query = "SELECT id, project_name FROM core_projects WHERE user_id = ? ORDER BY id DESC"

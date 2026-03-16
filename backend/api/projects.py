@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query
-from typing import List, Dict
+from fastapi import APIRouter, HTTPException, Query, Body
 import logging
 from backend.core.database.connection import db_manager
 from backend.core.database.repository import GovernanceRepository
@@ -27,4 +27,27 @@ async def get_project_tree(user_id: int = 1):
         return {"status": "success", "data": tree}
     except Exception as e:
         logger.error(f"Error getting project tree: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.put("/{project_id}")
+async def update_project(project_id: int, user_id: int = Query(1), payload: dict = Body(...)):
+    """Updates an existing project's details."""
+    try:
+        project_name = payload.get("project_name")
+        objective = payload.get("objective", "")
+        
+        if not project_name:
+            raise HTTPException(status_code=400, detail="project_name is required")
+            
+        gov = GovernanceRepository(db_manager, user_id=user_id)
+        success = await gov.update_project(user_id, project_id, project_name, objective)
+        
+        if not success:
+            raise HTTPException(status_code=404, detail="Project not found or update failed")
+            
+        return {"status": "success", "message": "Project updated successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error updating project: {e}")
         raise HTTPException(status_code=500, detail=str(e))

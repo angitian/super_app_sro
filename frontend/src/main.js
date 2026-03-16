@@ -7,11 +7,13 @@
 import { state } from './core/state.js';
 import { switchView, switchSubView } from './core/router.js';
 import { handleLogin, logout } from './core/auth.js';
-import { initSelector } from './core/selector.js';
+import { initSelector } from './core/projects.js';
+import './core/sidebar.js'; // Attach sidebar listeners
+import './utils/ui.js';     // Attach UI helpers
 
 // Research plugin modules
 import { checkEngineStatus } from './plugins/research/dashboard.js';
-import { loadPapers, viewPaperDetail, deletePaper, closeModal } from './plugins/research/papers.js';
+import { loadPapers, viewPaperDetail, deletePaper } from './plugins/research/papers.js';
 import { initUpload } from './plugins/research/upload.js';
 import { initChat, sendChat } from './plugins/research/chat.js';
 

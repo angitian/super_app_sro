@@ -37,6 +37,7 @@ crash_log.txt
 doc/
 *.md
 jeab_v2/
+.continue/
 
 # IDE & OS Files
 .vscode/
