@@ -1,4 +1,3 @@
-from fastapi import APIRouter, HTTPException, Query
 from fastapi import APIRouter, HTTPException, Query, Body
 import logging
 from backend.core.database.connection import db_manager
@@ -8,7 +7,7 @@ router = APIRouter(prefix="/api/projects", tags=["Projects"])
 logger = logging.getLogger("ProjectsAPI")
 
 @router.get("")
-async def list_projects(user_id: int = 1):
+async def list_projects(user_id: int = Query(..., description="The ID of the user whose projects are to be listed")):
     """Lists all projects for a user."""
     try:
         gov = GovernanceRepository(db_manager, user_id=user_id)
@@ -19,7 +18,7 @@ async def list_projects(user_id: int = 1):
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/tree")
-async def get_project_tree(user_id: int = 1):
+async def get_project_tree(user_id: int = Query(..., description="The user ID for the project tree")):
     """Lists all projects and their sources (Tree view) for a user."""
     try:
         gov = GovernanceRepository(db_manager, user_id=user_id)
@@ -30,15 +29,14 @@ async def get_project_tree(user_id: int = 1):
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.put("/{project_id}")
-async def update_project(project_id: int, user_id: int = Query(1), payload: dict = Body(...)):
+async def update_project(project_id: int, user_id: int = Query(..., description="The user ID performing the update"), payload: dict = Body(...)):
     """Updates an existing project's details."""
     try:
         project_name = payload.get("project_name")
         objective = payload.get("objective", "")
-        
         if not project_name:
             raise HTTPException(status_code=400, detail="project_name is required")
-            
+
         gov = GovernanceRepository(db_manager, user_id=user_id)
         success = await gov.update_project(user_id, project_id, project_name, objective)
         
