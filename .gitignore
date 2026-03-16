@@ -50,3 +50,4 @@ Thumbs.db
 # Frontend (if added later)
 node_modules/
 .npm/
+*.html

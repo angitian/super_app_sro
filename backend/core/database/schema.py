@@ -242,31 +242,38 @@ class CoreSchema:
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );"""
 
-    # chat
-
-    CREATE_CHAT_SESSIONS_TABLE = """
-    CREATE TABLE IF NOT EXISTS core_chat_sessions (
-        id TEXT PRIMARY KEY,           -- UUID สำหรับ Session
+    # --- 7. Chat System ---
+    CREATE_CHAT_THREADS_TABLE = """
+    CREATE TABLE IF NOT EXISTS chat_threads (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
         project_id INTEGER NOT NULL,
-        session_title TEXT,
-        session_summary TEXT,          -- เก็บสรุปย่อเพื่อประหยัด Token
+        title TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (project_id) REFERENCES core_projects(id)
     );
-    """
+"""
 
     CREATE_CHAT_MESSAGES_TABLE = """
-    CREATE TABLE IF NOT EXISTS core_chat_messages (
+    CREATE TABLE IF NOT EXISTS chat_messages (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        session_id TEXT NOT NULL,
-        role TEXT CHECK(role IN ('user', 'assistant', 'system')),
-        content_display TEXT NOT NULL, -- สำหรับโชว์บนหน้าเว็บ
-        content_ai TEXT,               -- (Optional) ส่วนที่ Clean แล้วส่งให้ AI
-        tokens_used INTEGER,
+        thread_id INTEGER NOT NULL,
+        role TEXT NOT NULL, -- 'user' or 'assistant'
+        content TEXT NOT NULL,
+        references_json TEXT, -- JSON array of chunk IDs or reference IDs
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (session_id) REFERENCES core_chat_sessions(id)
+        FOREIGN KEY (thread_id) REFERENCES chat_threads(id)
     );
-"""
+    """
+
+    CREATE_CHAT_SUMMARIES_TABLE = """
+    CREATE TABLE IF NOT EXISTS chat_summaries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        thread_id INTEGER UNIQUE NOT NULL,
+        summary TEXT NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (thread_id) REFERENCES chat_threads(id)
+    );
+    """
 
 
     # --- Performance Strategy (Indices) ---
@@ -295,11 +302,10 @@ class CoreSchema:
         "CREATE INDEX IF NOT EXISTS idx_debate_project ON core_debate_logs(project_id);",
         
         # 4. Index สำหรับ Chat System
-        "CREATE INDEX IF NOT EXISTS idx_chat_session ON core_chat_messages(session_id);",
-        "CREATE INDEX IF NOT EXISTS idx_chat_project ON core_chat_sessions(project_id);"
+        "CREATE INDEX IF NOT EXISTS idx_chat_threads_project ON chat_threads(project_id);",
+        "CREATE INDEX IF NOT EXISTS idx_chat_messages_thread ON chat_messages(thread_id);",
+        "CREATE INDEX IF NOT EXISTS idx_chat_summaries_thread ON chat_summaries(thread_id);",
                        
-    ]
-    
     @classmethod
     def get_master_queries(cls):
         """ตารางสำหรับ Master Vault (ข้อมูลส่วนกลางและการจัดการระบบ)"""
@@ -334,8 +340,9 @@ class CoreSchema:
             cls.CREATE_SYNTHESIS_RESULTS_TABLE,
             
             # Interaction & Usage
-            cls.CREATE_CHAT_SESSIONS_TABLE,
+            cls.CREATE_CHAT_THREADS_TABLE,
             cls.CREATE_CHAT_MESSAGES_TABLE,
+            cls.CREATE_CHAT_SUMMARIES_TABLE,
             
         ] 
         # รวมตารางและ Index เข้าด้วยกัน
