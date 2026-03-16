@@ -10,6 +10,7 @@
     <script src="https://unpkg.com/feather-icons"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/chat.css">
     <style>
         :root {
             --brand-indigo: #4F46E5;
@@ -346,11 +347,57 @@
             </header>
 
             <!-- Sub-views Container -->
-            <div class="flex-1 overflow-y-auto p-10" id="subview-container">
-                <div id="sub-dashboard" class="fade-in"></div>
-                <div id="sub-papers" class="hide fade-in"></div>
-                <div id="sub-upload" class="hide fade-in"></div>
-                <div id="sub-chat" class="hide h-full flex flex-col"></div>
+            <div class="flex-1 overflow-hidden" id="subview-container">
+                <div id="sub-dashboard" class="p-10 overflow-y-auto h-full"></div>
+                <div id="sub-papers" class="p-10 overflow-y-auto h-full hide"></div>
+                <div id="sub-upload" class="p-10 overflow-y-auto h-full hide"></div>
+                
+                <!-- Chat View (No Padding, Full Height) -->
+                <div id="sub-chat" class="hide h-full flex flex-col">
+                    <!-- Chat UI -->
+                    <div class="chat-container">
+                        <!-- Left Panel: Context & Source Selection -->
+                        <div class="chat-sidebar">
+                            <h3><i data-feather="database"></i> Knowledge Base</h3>
+                            <p>Select the sources to base the conversation on.</p>
+                            <div id="chat-source-list" class="source-list">
+                                <!-- Source items will be dynamically inserted here -->
+                            </div>
+                        </div>
+
+                        <!-- Center Panel: Chat History & Input -->
+                        <div class="chat-main">
+                            <div id="chat-history" class="chat-history">
+                                <!-- Chat messages will appear here -->
+                                <div class="chat-bubble assistant">
+                                    <p>Hello! I am your research assistant. Select some documents from the left panel and I can help you analyze them.</p>
+                                </div>
+                            </div>
+                            <div class="chat-input-area">
+                                <textarea id="chat-input" placeholder="Ask a question based on the selected sources..."></textarea>
+                                <button id="send-chat-btn" class="w-14 h-14 bg-brand-indigo text-white rounded-[1.5rem] flex items-center justify-center hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-500/20 active:scale-95">
+                                    <i data-feather="send" class="w-6 h-6"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Summary & Evidence -->
+                        <div class="chat-evidence-panel">
+                            <div class="summary-options">
+                                <h4><i data-feather="edit-3"></i> Synthesis Tools</h4>
+                                <button class="w-full text-left px-4 py-3 bg-slate-50 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-100 transition-all font-bold text-xs uppercase tracking-widest">Summarize Key Findings</button>
+                                <button class="w-full text-left px-4 py-3 bg-slate-50 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-100 transition-all font-bold text-xs uppercase tracking-widest">Identify Contradictions</button>
+                            </div>
+                            <div id="evidence-display" class="evidence-display">
+                                <h4><i data-feather="book-open"></i> Evidence Viewer</h4>
+                                <div class="evidence-placeholder">
+                                    <p>Cited evidence will appear here when you click on a reference number like [1] in the chat.</p>
+                                </div>
+                                <!-- Evidence cards will be injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>

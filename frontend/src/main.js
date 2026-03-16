@@ -15,7 +15,8 @@ import './utils/ui.js';     // Attach UI helpers
 import { checkEngineStatus } from './plugins/research/dashboard.js';
 import { loadPapers, viewPaperDetail, deletePaper } from './plugins/research/papers.js';
 import { initUpload } from './plugins/research/upload.js';
-import { initChat, sendChat } from './plugins/research/chat.js';
+import { initChatEngine, populateSourceSelector } from './core/chat_engine.js';
+
 
 // --- Polling Logic ---
 let pollInterval = null;
