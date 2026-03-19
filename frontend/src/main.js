@@ -57,31 +57,32 @@ async function bootstrap() {
     // Check for existing session
     const savedUser = localStorage.getItem('sro_user');
     if (savedUser) {
-        state.currentUser = JSON.parse(savedUser);
-        const overlay = document.getElementById('init-overlay');
+        try {
+            state.currentUser = JSON.parse(savedUser);
+            console.log('[SRO] Session recovered for:', state.currentUser.username);
+        } catch (error) {
+            console.error('Error parsing saved user:', error);
+            localStorage.removeItem('sro_user'); // Clear invalid session
+            switchView('view-login');
+            return; // Stop bootstrap
+        }
+
         if (overlay) {
             overlay.classList.add('hide');
         }
         switchView('view-selector');
-        await loadProjects();
+        try {
+            await loadProjects();
+        } catch (error) {
+            console.error('Error loading projects after login:', error);
+            // Handle the error gracefully, e.g., display an error message
+        }
     } else {
         // Default to login view
         switchView('view-login');
     }
 
     startPolling();
-
-    // Premium hide for initialization overlay
-    const overlay = document.getElementById('init-overlay');
-    if (overlay) {
-        setTimeout(() => {
-            overlay.style.opacity = '0';
-            setTimeout(() => {
-                overlay.classList.add('hide');
-                console.log('[SRO] System Ready and Optimized for Researchers.');
-            }, 800);
-        }, 1000);
-    }
 }
 
 // Execute bootstrap
@@ -123,7 +124,7 @@ async function loadProjects() {
     try {
         const res = await fetch(`/api/projects?user_id=${state.currentUser?.id || 1}`);
         const json = await res.json();
-        const projects = (json.data && json.data.data) ? json.data.data : (json.data ? json.data : []);
+        const projects = json?.data?.data || json?.data || [];
 
         console.log("Projects received", projects);
 
@@ -131,7 +132,7 @@ async function loadProjects() {
         projectCardsContainer.innerHTML = ''; // Clear existing cards
 
         if (projects && projects.length > 0) {
-             await initSelector();
+            await initSelector();
         } else {
             switchView('view-selector'); // Show selector if no projects
         }
@@ -139,8 +140,10 @@ async function loadProjects() {
         console.error("Error loading projects:", error);
         alert("Failed to load projects. Please try again.");
     } finally {
-        if (overlay) overlay.classList.add('hide');
-        console.log('[SRO] System Ready and Optimized for Researchers.');
+        if (overlay) {
+            overlay.classList.add('hide');
+            console.log('[SRO] System Ready and Optimized for Researchers.');
+        }
     }
 }
 
