@@ -57,17 +57,17 @@ async function bootstrap() {
     // Check for existing session
     const savedUser = localStorage.getItem('sro_user');
     const userId = localStorage.getItem('user_id');
-    if (savedUser || userId) {
-        try {
-            state.currentUser = JSON.parse(savedUser);
-            console.log(`[SRO] Session recovered for: ${state.currentUser.username}`);
-            // If session recovered, skip login and go to selector
-            await initSelector();
-            switchView('view-selector');
-        } catch (e) {
-            localStorage.removeItem('sro_user');
-            switchView('view-login');
+    console.log("DOM Check", 
+        "overlay", document.getElementById('init-overlay'),
+        "selector", document.getElementById('view-selector')
+    );
+
+    if (userId) {
+        const overlay = document.getElementById('init-overlay');
+        if (overlay) {
+            overlay.classList.add('hide');
         }
+        switchView('view-selector');
     } else {
         // Default to login view
         switchView('view-login');
@@ -135,7 +135,7 @@ async function loadProjects() {
         projectCardsContainer.innerHTML = ''; // Clear existing cards
 
         if (projects && projects.length > 0) {
-            await initSelector();
+             await initSelector();
         } else {
             switchView('view-selector'); // Show selector if no projects
         }
@@ -144,11 +144,8 @@ async function loadProjects() {
         alert("Failed to load projects. Please try again.");
     } finally {
         if (overlay) {
-            overlay.style.opacity = '0';
-            setTimeout(() => {
-                overlay.classList.add('hide');
-                console.log('[SRO] System Ready and Optimized for Researchers.');
-            }, 800);
+            overlay.classList.add('hide');
+            console.log('[SRO] System Ready and Optimized for Researchers.');
         }
     }
 }
@@ -208,3 +205,12 @@ function openChatView() {
 // ทำให้ onclick ใน HTML สามารถเรียกใช้ฟังก์ชันนี้ได้
 window.openChatView = openChatView;
 window.createProject = createProject;
+
+// Emergency Exit (Force hide overlay after 4 seconds)
+setTimeout(() => {
+    const overlay = document.getElementById('init-overlay');
+    if (overlay && !overlay.classList.contains('hide')) {
+        overlay.classList.add('hide');
+        console.warn('[SRO] Emergency Exit: Forced hide overlay after 4 seconds.');
+    }
+}, 4000);
