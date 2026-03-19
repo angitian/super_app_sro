@@ -35,9 +35,9 @@ export async function handleLogin() {
             state.currentUser = data.user;
 
             // Persist session BEFORE redirecting
+            localStorage.setItem('sro_user', JSON.stringify(data.user));
             localStorage.setItem('user_id', String(data.user.id));
             localStorage.setItem('is_logged_in', 'true');
-            localStorage.setItem('username', data.user.username);
 
             // Force reload from index.html
             window.location.href = '/';
