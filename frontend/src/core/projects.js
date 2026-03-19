@@ -61,18 +61,22 @@ function populateProjectCards(projects) {
         };
 
         card.innerHTML = `
-            <div class="flex justify-between items-start w-full mb-8">
-                <div class="w-14 h-14 bg-brand-indigo/10 rounded-2xl flex items-center justify-center text-brand-indigo font-black text-xl">
-                    ${p.id}
+            <div class="flex justify-between items-start w-full mb-4">
+                <div class="w-14 h-14 bg-brand-indigo/10 rounded-2xl flex items-center justify-center text-brand-indigo">
+                    <i data-feather="folder" class="w-6 h-6"></i>
                 </div>
                 <div class="bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
                     พร้อมใช้งาน
                 </div>
             </div>
-            <h3 class="text-2xl font-bold mb-2 text-slate-900 leading-tight">${p.project_name}</h3>
-            <p class="text-slate-600 text-sm line-clamp-2 mb-8">${p.objective || 'ไม่มีจุดประสงค์การวิจัยระบุไว้'}</p>
+            <h3 class="text-2xl font-bold mb-1 text-slate-900 leading-tight">${p.project_name}</h3>
+            <p class="text-slate-400 text-xs mb-4">
+                <i data-feather="calendar" class="w-3 h-3 mr-1"></i>
+                ${new Date(p.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </p>
+            <p class="text-slate-600 text-sm line-clamp-2 mb-6">${p.objective || 'ไม่มีจุดประสงค์การวิจัยระบุไว้'}</p>
             
-            <div class="mt-auto w-full pt-6 border-t border-black/5 flex items-center justify-between group-hover:text-brand-indigo transition-all">
+            <div class="mt-auto w-full pt-4 border-t border-black/5 flex items-center justify-between group-hover:text-brand-indigo transition-all">
                 <span class="font-bold text-sm">เข้าสู่พื้นที่วิจัย</span>
                 <i data-feather="arrow-right" class="w-5 h-5 transform group-hover:translate-x-1 transition-all"></i>
             </div>
