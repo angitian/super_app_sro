@@ -30,10 +30,11 @@ function startPolling() {
     }, 8000);
 }
 
-function logout() {
+window.logout = () => {
+    alert('กำลงออกจากระบบ...');
     localStorage.clear();
     sessionStorage.clear();
-    window.location.hash = '#view-login'; // หรือ window.location.reload();
+    window.location.href = '/';
 }
 
 // --- Bootstrap ---
