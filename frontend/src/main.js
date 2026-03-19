@@ -52,11 +52,13 @@ async function bootstrap() {
             // If session recovered, skip login and go to selector
             await initSelector();
             switchView('view-selector');
-        } catch (e) {
+        }
+         catch (e) {
             localStorage.removeItem('sro_user');
             switchView('view-login');
         }
-    } else {
+    }
+     else {
         // Default to login view
         switchView('view-login');
     }
