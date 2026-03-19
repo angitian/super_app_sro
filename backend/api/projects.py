@@ -28,6 +28,7 @@ async def get_project_tree(user_id: int = Query(..., description="The user ID fo
         logger.error(f"Error getting project tree: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @router.put("/{project_id}")
 async def update_project(project_id: int, user_id: int = Query(..., description="The user ID performing the update"), payload: dict = Body(...)):
     """Updates an existing project's details."""
