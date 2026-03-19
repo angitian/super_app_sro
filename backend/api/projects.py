@@ -28,6 +28,16 @@ async def get_project_tree(user_id: int = Query(..., description="The user ID fo
         logger.error(f"Error getting project tree: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.post("/")
+async def create_project(project_name: str = Body(..., embed=True), objective: str = Body("", embed=True), user_id: int = Body(..., embed=True)):
+    """Creates a new project for a user."""
+    try:
+        gov = GovernanceRepository(db_manager, user_id=user_id)
+        project_id = await gov.create_project(user_id, project_name, objective)
+        return {"status": "success", "data": {"id": project_id}}
+    except Exception as e:
+        logger.error(f"Error creating project: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @router.put("/{project_id}")
 async def update_project(project_id: int, user_id: int = Query(..., description="The user ID performing the update"), payload: dict = Body(...)):
