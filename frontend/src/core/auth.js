@@ -34,13 +34,13 @@ export async function handleLogin() {
         if (data.status === 'success') {
             state.currentUser = data.user;
 
-            // Persist session BEFORE switching views
-            localStorage.setItem('sro_user', JSON.stringify(data.user));
+            // Persist session BEFORE redirecting
+            localStorage.setItem('user_id', String(data.user.id));
             localStorage.setItem('is_logged_in', 'true');
-            console.log('User ID set:', localStorage.getItem('sro_user'));
+            localStorage.setItem('username', data.user.username);
 
-            // Switch view *after* setting localStorage
-            setTimeout(() => switchView('view-selector'), 400);
+            // Force reload from index.html
+            window.location.href = '/';
         } else {
             errorEl?.classList.remove('hidden');
             btnText.textContent = 'เข้าสู่ระบบอย่างปลอดภัย';
