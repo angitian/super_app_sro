@@ -126,3 +126,11 @@ class DBSeeder:
         # For now, we don't seed any user-specific data by default.
         # cursor.execute("INSERT OR IGNORE INTO core_projects (id, user_id, project_name) VALUES (1, 1, 'My First Research')")
         logger.info("👤 User initial data seeded (no default data).")
+
+if __name__ == "__main__":
+    # ตั้งค่า Logging ให้เห็นผลลัพธ์ใน Terminal
+    logging.basicConfig(level=logging.INFO)
+    
+    # สั่งรัน Seeder
+    seeder = DBSeeder()
+    seeder.seed_initial_data()
