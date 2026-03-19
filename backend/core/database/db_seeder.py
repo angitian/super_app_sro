@@ -22,6 +22,12 @@ class DBSeeder:
     def __init__(self, db_path="data/master_vault.db"):
         self.db_path = os.path.abspath(db_path)  # Make path absolute
         load_dotenv()
+        self.master_key = self._get_master_key()
+
+    def _get_master_key(self) -> str:
+        """Loads the master key from environment variables."""
+        import os
+        return os.getenv("SRO_MASTER_KEY", "your_default_strong_key_here")
 
     def seed_initial_data(self, user_id: int = None):
         """Creates base schemas and data, supporting SQLCipher and dynamic plugins."""
@@ -33,7 +39,7 @@ class DBSeeder:
             cursor = conn.cursor()
 
             # ✅ 2. ดึงค่ามาก่อนใช้งาน
-            master_key = os.getenv("SRO_MASTER_KEY")
+            master_key = self.master_key
 
            # 3. 🔐 ปลดล็อคและยืนยันสถานะ
             if master_key:
@@ -44,7 +50,7 @@ class DBSeeder:
                     cursor.execute("PRAGMA journal_mode=WAL;")
                     logger.info(f"🔐 Database unlocked: {os.path.basename(self.db_path)}")
                 except sqlite3.DatabaseError as e:
-                    logger.error(f"❌ Invalid key or DB is locked for {os.path.basename(self.db_path)}. Delete the DB file and restart. Error: {e}")
+                    logger.error(f"❌ Invalid key or DB is locked for {os.path.basename(self.db_path)}. Possible SRO_MASTER_KEY mismatch! Delete the DB file and restart. Error: {e}")
                     raise
 
             # --- [Part 1: Gather Queries] ---

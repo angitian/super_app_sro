@@ -72,6 +72,7 @@ class DBConnection:
                     cursor.execute("SELECT count(*) FROM sqlite_master;")
                 except sqlite.DatabaseError as e:
                     logger.error(f"❌ Database decryption failed for {os.path.basename(target_path)}: {e}")
+                    logger.warning("🔑 Possible SRO_MASTER_KEY mismatch detected! Database might be encrypted with a different key.")
                     # Handle the case where the database exists but cannot be decrypted.
                     # You might want to add a mechanism to reset the database here.
                     raise  # Re-raise the exception to prevent further operations

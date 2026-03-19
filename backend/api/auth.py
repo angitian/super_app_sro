@@ -46,14 +46,18 @@ async def login(req: LoginRequest):
     # 3. If password is correct, find the user in the database
     try:
         with db_manager.get_connection() as conn:
-            user_row = conn.execute(
-                "SELECT id, username, role, org_id FROM core_users WHERE username = ?",
-                (req.username,)
-            ).fetchone()
+            try:
+                user_row = conn.execute(
+                    "SELECT id, username, role, org_id FROM core_users WHERE username = ?",
+                    (req.username,)
+                ).fetchone()
+            except Exception as db_error:
+                logger.error(f"Database access error during login for user '{req.username}': {db_error}", exc_info=True)
+                raise HTTPException(status_code=500, detail="Database access error. Please check server configuration.") from db_error
 
         if not user_row:
             logger.warning(f"Login failed: User '{req.username}' not found after successful password auth.")
-            raise HTTPException(status_code=401, detail="Invalid username or password")
+            raise HTTPException(status_code=401, detail="Invalid username or password.")
 
         # Convert sqlite3.Row to a dictionary
         user_dict = dict(user_row)
