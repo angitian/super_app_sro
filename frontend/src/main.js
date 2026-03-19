@@ -71,3 +71,43 @@ async function bootstrap() {
 
 // Execute bootstrap
 bootstrap();
+
+// --- ฟังก์ชันใหม่ที่เพิ่มเข้ามา ---
+function initEventListeners() {
+    // 1. รอฟังเมื่อมีการเลือกโปรเจค
+    document.addEventListener('projectSelected', () => {
+        console.log("Event 'projectSelected' received. Setting up app view listeners...");
+
+        // 2. เมื่อโปรเจคถูกเลือกแล้ว ให้ไปหาปุ่ม Chat และผูก Event ให้มัน
+        const chatNav = document.querySelector('button[data-sub-view="chat"]');
+        if (chatNav) {
+            // ป้องกันการผูก Event ซ้ำซ้อน
+            if (!chatNav.dataset.listenerAttached) {
+                chatNav.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (state.currentProject && state.currentProject.sources) {
+                        populateSourceSelector(state.currentProject.sources);
+                    }
+                    switchSubView('chat');
+                });
+                chatNav.dataset.listenerAttached = 'true';
+            }
+        }
+
+        // 3. เรียกใช้ฟังก์ชัน init อื่นๆ ที่จำเป็นหลังจากเลือกโปรเจคแล้ว
+        initUpload();
+        initChatEngine();
+        loadPapers();
+    });
+}
+function openChatView() {
+    console.log("Opening chat view and populating sources...");
+    // 1. เติมข้อมูลก่อน
+    if (state.currentProject && state.currentProject.sources) {
+        populateSourceSelector(state.currentProject.sources);
+    }
+    // 2. ค่อยสลับหน้าจอ
+    switchSubView('chat');
+}
+// ทำให้ onclick ใน HTML สามารถเรียกใช้ฟังก์ชันนี้ได้
+window.openChatView = openChatView;
