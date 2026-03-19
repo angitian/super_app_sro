@@ -177,4 +177,13 @@ window.createProject = async function () {
 window.selectPlugin = selectPlugin;
 window.changeProject = changeProject;
 window.showSelector = () => switchView('view-selector');
-window.logout = () => window.location.reload(); 
+window.logout = () => window.location.reload();
+window.openModal = (id) => {
+    const modal = document.getElementById(id);
+    if (modal) modal.classList.remove('hide');
+}
+
+window.closeModal = (id) => {
+    const modal = document.getElementById(id);
+    if (modal) modal.classList.add('hide');
+}
