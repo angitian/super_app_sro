@@ -133,6 +133,9 @@ async function loadProjects() {
     }
 }
 
+// Call loadProjects after successful login or session recovery
+window.loadProjects = loadProjects;
+
 async function createProject() {
     const projectName = document.getElementById('new-project-name').value;
     const projectObjective = document.getElementById('new-project-objective').value;
