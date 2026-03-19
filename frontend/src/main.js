@@ -42,23 +42,23 @@ async function bootstrap() {
     console.log('[SRO] Initializing Senior-Friendly Intelligence Platform...');
 
     if (window.feather) feather.replace();
+    const overlay = document.getElementById('init-overlay');
 
     // Check for existing session
     const savedUser = localStorage.getItem('sro_user');
-    if (savedUser) {
+    const userId = localStorage.getItem('user_id');
+    if (savedUser || userId) {
         try {
             state.currentUser = JSON.parse(savedUser);
             console.log(`[SRO] Session recovered for: ${state.currentUser.username}`);
             // If session recovered, skip login and go to selector
             await initSelector();
             switchView('view-selector');
-        }
-         catch (e) {
+        } catch (e) {
             localStorage.removeItem('sro_user');
             switchView('view-login');
         }
-    }
-     else {
+    } else {
         // Default to login view
         switchView('view-login');
     }
@@ -82,7 +82,7 @@ async function bootstrap() {
 bootstrap();
 
 // --- ฟังก์ชันใหม่ที่เพิ่มเข้ามา ---
-function initEventListeners() {
+async function initEventListeners() {
     // 1. รอฟังเมื่อมีการเลือกโปรเจค
     document.addEventListener('projectSelected', () => {
         console.log("Event 'projectSelected' received. Setting up app view listeners...");
@@ -111,6 +111,28 @@ function initEventListeners() {
 }
 
 // --- Project Creation ---
+async function loadProjects() {
+    try {
+        await initSelector();
+        const projectCardsContainer = document.getElementById('project-cards-container');
+        if (projectCardsContainer && projectCardsContainer.children.length === 0) {
+            switchView('view-selector'); // Show selector if no projects
+        }
+    } catch (error) {
+        console.error("Error loading projects:", error);
+        alert("Failed to load projects. Please try again.");
+    } finally {
+        const overlay = document.getElementById('init-overlay');
+        if (overlay) {
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.classList.add('hide');
+                console.log('[SRO] System Ready and Optimized for Researchers.');
+            }, 800);
+        }
+    }
+}
+
 async function createProject() {
     const projectName = document.getElementById('new-project-name').value;
     const projectObjective = document.getElementById('new-project-objective').value;
