@@ -6,7 +6,7 @@
 // Core modules
 import { state } from './core/state.js';
 import { switchView, switchSubView } from './core/router.js';
-import { handleLogin, logout } from './core/auth.js';
+import { handleLogin } from './core/auth.js';
 import { initSelector } from './core/projects.js';
 import './core/sidebar.js'; // Attach sidebar listeners
 import './utils/ui.js';     // Attach UI helpers
@@ -28,6 +28,12 @@ function startPolling() {
             checkEngineStatus();
         }
     }, 8000);
+}
+
+function logout() {
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.hash = '#view-login'; // หรือ window.location.reload();
 }
 
 // --- Bootstrap ---
