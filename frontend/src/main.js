@@ -3,6 +3,16 @@
  * Application entry point. Imports all modules and wires them together.
  */
 
+// Global Safety Timeout (Force hide overlay after 5 seconds)
+setTimeout(() => {
+    const overlay = document.getElementById('init-overlay');
+    if (overlay) {
+        overlay.style.opacity = '0';
+        overlay.classList.add('hide');
+        console.log('[SRO] Global Safety Timeout: Forced hide overlay.');
+    }
+}, 5000);
+
 // Core modules
 import { state } from './core/state.js';
 import { switchView, switchSubView } from './core/router.js';
@@ -112,11 +122,12 @@ async function initEventListeners() {
 
 // --- Project Creation ---
 async function loadProjects() {
+    console.log("--- Loading Projects Start ---");
     const overlay = document.getElementById('init-overlay');
     try {
         const res = await fetch(`/api/projects?user_id=${state.currentUser?.id || 1}`);
         const json = await res.json();
-        const projects = json.data;
+        const projects = json.data.data;
 
         console.log("Projects received", projects);
 
