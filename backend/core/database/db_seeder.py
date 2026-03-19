@@ -35,17 +35,17 @@ class DBSeeder:
             # ✅ 2. ดึงค่ามาก่อนใช้งาน
             master_key = os.getenv("SRO_MASTER_KEY")
 
-            # 3. 🔐 ปลดล็อคและยืนยันสถานะ
+           # 3. 🔐 ปลดล็อคและยืนยันสถานะ
             if master_key:
                 master_key = master_key.strip()
-                cursor.execute(f"PRAGMA key = \"x'{master_key}'\";")
                 try:
+                    cursor.execute(f"PRAGMA key = \"x'{master_key}'\";")
                     cursor.execute("SELECT count(*) FROM sqlite_master;")
                     cursor.execute("PRAGMA journal_mode=WAL;")
                     logger.info(f"🔐 Database unlocked: {os.path.basename(self.db_path)}")
-                except Exception as e:
-                    logger.error("❌ Invalid key or DB is locked. Delete the DB file and restart.")
-                    raise e
+                except sqlite3.DatabaseError as e:
+                    logger.error(f"❌ Invalid key or DB is locked for {os.path.basename(self.db_path)}. Delete the DB file and restart. Error: {e}")
+                    raise
 
             # --- [Part 1: Gather Queries] ---
             if "master_vault" in os.path.basename(self.db_path):  # Use basename for comparison
@@ -130,7 +130,7 @@ class DBSeeder:
 if __name__ == "__main__":
     # ตั้งค่า Logging ให้เห็นผลลัพธ์ใน Terminal
     logging.basicConfig(level=logging.INFO)
-    
+
     # สั่งรัน Seeder
     seeder = DBSeeder()
     seeder.seed_initial_data()

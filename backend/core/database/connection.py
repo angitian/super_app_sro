@@ -67,8 +67,14 @@ class DBConnection:
 
             if HAS_CIPHER:
                 key = self._get_user_key(user_id)
-                cursor.execute(f"PRAGMA key = \"x'{key}'\";")
-                cursor.execute("SELECT count(*) FROM sqlite_master;")
+                try:
+                    cursor.execute(f"PRAGMA key = \"x'{key}'\";")
+                    cursor.execute("SELECT count(*) FROM sqlite_master;")
+                except sqlite.DatabaseError as e:
+                    logger.error(f"❌ Database decryption failed for {os.path.basename(target_path)}: {e}")
+                    # Handle the case where the database exists but cannot be decrypted.
+                    # You might want to add a mechanism to reset the database here.
+                    raise  # Re-raise the exception to prevent further operations
 
             if is_new_db:
                 logger.info(f"🏗️ Initializing NEW DB: {os.path.basename(target_path)}")
