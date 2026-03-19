@@ -17,7 +17,7 @@ setTimeout(() => {
 import { state } from './core/state.js';
 import { switchView, switchSubView } from './core/router.js';
 import { handleLogin } from './core/auth.js';
-import { initSelector, loadProjects } from './core/projects.js';
+import { initSelector } from './core/projects.js';
 import './core/sidebar.js'; // Attach sidebar listeners
 import './utils/ui.js';     // Attach UI helpers
 

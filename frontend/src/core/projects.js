@@ -6,6 +6,7 @@ import { state } from './state.js';
 import { switchView, switchSubView } from './router.js';
 import { closeModal } from '../utils/ui.js';
 
+let allProjectsData = []; 
 /**
  * Initializes the selector view by fetching projects and rendering cards.
  */
@@ -29,6 +30,7 @@ export async function initSelector() {
  * Populates the large project cards (Senior-friendly)
  */
 function populateProjectCards(projects) {
+    allProjectsData = projects;
     const container = document.getElementById('project-cards-container');
     if (!container) return;
 
@@ -108,12 +110,25 @@ export function selectPlugin(type) {
  * Changes the active project and refreshes UI
  */
 export function changeProject(pid) {
-    state.selectedProjects = [parseInt(pid)];
-    state.selectedSources = [];
-    console.log(`[Projects] Switched Project to: ${pid}`);
+    const selectedProjectId = parseInt(pid);
+    
+    // ค้นหาข้อมูลโปรเจคที่สมบูรณ์จาก allProjectsData
+    const selectedProject = allProjectsData.find(p => p.id === selectedProjectId);
 
-    // Dispatch event so sidebar will listen and reload its context
-    document.dispatchEvent(new CustomEvent('sro:project-changed'));
+    if (selectedProject) {
+        state.currentProject = selectedProject; // <--- เก็บข้อมูลโปรเจคทั้งหมด (รวม sources) ลง state
+        console.log(`[Projects] Switched to Project:`, state.currentProject);
+    } else {
+        console.error(`[Projects] Could not find project data for ID: ${selectedProjectId}`);
+        // อาจจะต้องเคลียร์ state หรือแสดง error
+        state.currentProject = null;
+    }
+
+    state.selectedProjects = [selectedProjectId]; // ยังคงเก็บไว้เพื่อความเข้ากันได้
+    state.selectedSources = []; // เคลียร์ sources ที่เคยเลือกไว้
+
+    // Dispatch event เพื่อบอกส่วนอื่นๆ ของแอปว่าโปรเจคได้เปลี่ยนไปแล้ว
+    document.dispatchEvent(new CustomEvent('projectSelected'));
 }
 
 window.createProject = async function () {
