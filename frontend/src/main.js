@@ -112,17 +112,26 @@ async function initEventListeners() {
 
 // --- Project Creation ---
 async function loadProjects() {
+    const overlay = document.getElementById('init-overlay');
     try {
-        await initSelector();
+        const res = await fetch(`/api/projects?user_id=${state.currentUser?.id || 1}`);
+        const json = await res.json();
+        const projects = json.data;
+
+        console.log("Projects received", projects);
+
         const projectCardsContainer = document.getElementById('project-cards-container');
-        if (projectCardsContainer && projectCardsContainer.children.length === 0) {
+        projectCardsContainer.innerHTML = ''; // Clear existing cards
+
+        if (projects && projects.length > 0) {
+            await initSelector();
+        } else {
             switchView('view-selector'); // Show selector if no projects
         }
     } catch (error) {
         console.error("Error loading projects:", error);
         alert("Failed to load projects. Please try again.");
     } finally {
-        const overlay = document.getElementById('init-overlay');
         if (overlay) {
             overlay.style.opacity = '0';
             setTimeout(() => {
