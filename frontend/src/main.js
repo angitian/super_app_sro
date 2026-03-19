@@ -7,7 +7,7 @@
 import { state } from './core/state.js';
 import { switchView, switchSubView } from './core/router.js';
 import { handleLogin } from './core/auth.js';
-import { initSelector } from './core/projects.js';
+import { initSelector, loadProjects } from './core/projects.js';
 import './core/sidebar.js'; // Attach sidebar listeners
 import './utils/ui.js';     // Attach UI helpers
 
@@ -109,6 +109,47 @@ function initEventListeners() {
         loadPapers();
     });
 }
+
+// --- Project Creation ---
+async function createProject() {
+    const projectName = document.getElementById('new-project-name').value;
+    const projectObjective = document.getElementById('new-project-objective').value;
+
+    if (!projectName) {
+        alert('กรุณาระบุชื่อโปรเจกต์');
+        return;
+    }
+
+    const userId = state.currentUser?.id || 1;
+
+    try {
+        const response = await fetch('/api/projects', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                user_id: userId,
+                project_name: projectName,
+                objective: projectObjective
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            alert('สร้างโปรเจกต์ใหม่สำเร็จ!');
+            closeModal('modal-new-project');
+            await loadProjects(); // Refresh project list
+        } else {
+            alert(`เกิดข้อผิดพลาดในการสร้างโปรเจกต์: ${data.detail || 'Unknown error'}`);
+        }
+    } catch (error) {
+        console.error('สร้างโปรเจกต์ผิดพลาด:', error);
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์');
+    }
+}
+
 function openChatView() {
     console.log("Opening chat view and populating sources...");
     // 1. เติมข้อมูลก่อน
@@ -118,5 +159,7 @@ function openChatView() {
     // 2. ค่อยสลับหน้าจอ
     switchSubView('chat');
 }
+
 // ทำให้ onclick ใน HTML สามารถเรียกใช้ฟังก์ชันนี้ได้
 window.openChatView = openChatView;
+window.createProject = createProject;
