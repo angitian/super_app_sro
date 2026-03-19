@@ -56,13 +56,13 @@ async function bootstrap() {
 
     // Check for existing session
     const savedUser = localStorage.getItem('sro_user');
-    const userId = localStorage.getItem('user_id');
+    const savedUser = localStorage.getItem('sro_user');
     console.log("DOM Check", 
         "overlay", document.getElementById('init-overlay'),
         "selector", document.getElementById('view-selector')
     );
 
-    if (userId) {
+    if (savedUser) {
         const overlay = document.getElementById('init-overlay');
         if (overlay) {
             overlay.classList.add('hide');
