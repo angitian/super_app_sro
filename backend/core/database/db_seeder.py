@@ -119,6 +119,10 @@ class DBSeeder:
         # ลงทะเบียนปลั๊กอิน
         cursor.execute("INSERT OR IGNORE INTO core_plugins (id, plugin_key, plugin_name) VALUES (1, 'research', 'Research Intelligence')")
         cursor.execute("INSERT OR IGNORE INTO core_plugins (id, plugin_key, plugin_name) VALUES (2, 'generic', 'Generic Document Analysis')")
+        
+        # Create the admin user
+        cursor.execute("INSERT OR IGNORE INTO core_users (id, username, role) VALUES (1, 'admin', 'admin')")
+        
         logger.info("📦 Master data seeded.")
 
     def _seed_user_initial_data(self, cursor):
