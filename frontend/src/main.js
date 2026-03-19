@@ -208,3 +208,19 @@ setTimeout(() => {
         console.warn('[SRO] Emergency Exit: Forced hide overlay after 4 seconds.');
     }
 }, 4000);
+
+// Attach functions to window object
+window.handleLogin = handleLogin;
+window.logout = () => {
+    alert('กำลงออกจากระบบ...');
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.href = '/';
+}
+window.createProject = createProject;
+window.openChatView = openChatView;
+window.switchView = switchView;
+window.switchSubView = switchSubView;
+
+// Execute bootstrap
+bootstrap();
