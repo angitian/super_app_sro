@@ -33,8 +33,13 @@ export async function handleLogin() {
 
         if (data.status === 'success') {
             state.currentUser = data.user;
-            // Persist session
+
+            // Persist session BEFORE switching views
             localStorage.setItem('sro_user', JSON.stringify(data.user));
+            localStorage.setItem('is_logged_in', 'true');
+            console.log('User ID set:', localStorage.getItem('sro_user'));
+
+            // Switch view *after* setting localStorage
             setTimeout(() => switchView('view-selector'), 400);
         } else {
             errorEl?.classList.remove('hidden');
