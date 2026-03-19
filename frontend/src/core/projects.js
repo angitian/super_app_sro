@@ -147,7 +147,7 @@ window.createProject = async function () {
             user_id: state.currentUser?.id || 1
         };
 
-        const res = await fetch('/api/projects', {
+        const res = await fetch('/api/projects/', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
