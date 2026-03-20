@@ -19,8 +19,6 @@ export async function loadSidebarContext() {
         const res = await fetch(`/api/projects/tree?user_id=${uid}`);
         const json = await res.json();
 
-        // ... โค้ดส่วนที่เหลือจะทำงานเฉพาะเมื่อมี id="context-tree" เท่านั้น ...
-
         if (json.status !== 'success' || !json.data || json.data.length === 0) {
             treeContainer.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-4 font-bold uppercase">ไม่พบข้อมูลในระบบ</div>';
             return;
@@ -36,6 +34,7 @@ export async function loadSidebarContext() {
                 if (headerProj) headerProj.textContent = p.project_name;
             }
 
+            // ดึงข้อมูล sources จาก p.sources โดยตรง ไม่ต้อง fetch เพิ่มเติม
             const sources = p.sources || [];
             const allSelected = sources.length > 0 && sources.every(s => state.selectedSources.includes(s.source_id));
 
@@ -59,6 +58,16 @@ export async function loadSidebarContext() {
 
             sources.forEach(s => {
                 const isSourceSelected = state.selectedSources.includes(s.source_id) || isProjSelected;
+                // เพิ่ม class ตามสถานะของ source
+                let statusClass = '';
+                if (s.status === 'completed') {
+                    statusClass = 'text-emerald-500';
+                } else if (s.status === 'failed') {
+                    statusClass = 'text-rose-500';
+                } else {
+                    statusClass = 'text-slate-400';
+                }
+
                 html += `
                     <div class="flex items-center justify-between group/item py-0.5 pr-2">
                         <div class="flex items-center space-x-2 overflow-hidden flex-1">
@@ -67,6 +76,7 @@ export async function loadSidebarContext() {
                             <label for="chk-s-${s.source_id}" class="text-[11px] font-bold text-slate-500 cursor-pointer hover:text-purple-600 transition-colors truncate" title="${s.display_name}">
                                 ${s.display_name}
                             </label>
+                            <i data-feather="circle" class="w-2 h-2 ml-1 ${statusClass}"></i>
                         </div>
                         
                         <div class="relative flex-shrink-0 opacity-0 group-hover/item:opacity-100 transition-opacity">
