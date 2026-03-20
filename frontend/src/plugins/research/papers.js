@@ -34,14 +34,14 @@ export async function loadPapers() {
         // 1. Fetch Projects to get details (Name, Objective)
         const projRes = await fetch(`/api/projects?user_id=${uid}`);
         const projJson = await projRes.json();
-        const allProjects = projJson?.data || [];
+        const allProjects = projJson?.data?.data || [];
         const activeProjects = allProjects.filter(p => state.selectedProjects.includes(p.id));
 
         // 2. Fetch Sources
         const queryStr = state.selectedProjects.map(id => `project_id=${id}`).join('&');
         const sourceRes = await fetch(`/api/sources?${queryStr}&user_id=${uid}`);
         const sourceJson = await sourceRes.json();
-        let sources = sourceJson.data || [];
+        let sources = sourceJson?.data?.data || [];
 
         if (state.selectedSources && state.selectedSources.length > 0) {
             sources = sources.filter(s => state.selectedSources.includes(s.id));
@@ -234,7 +234,7 @@ export async function viewPaperDetail(id) {
         const result = await res.json();
 
         if (result.status === 'success') {
-            const d = result.data;
+            const d = result.data.data;
             const meta = (typeof d.metadata_json === 'string' ? JSON.parse(d.metadata_json) : d.metadata_json)?.ai_metadata || {};
 
             document.getElementById('modal-title').textContent = d.filename;
