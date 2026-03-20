@@ -37,7 +37,8 @@ export function renderSidebar(projects) {
     sidebarItems.forEach(item => {
         item.addEventListener('click', () => {
             const sourceId = item.dataset.sourceId;
-            renderInsights(sourceId);
+            console.log('File clicked', sourceId);
+            loadIntelligence(sourceId);
 
             // Remove active class from other items
             sidebarItems.forEach(otherItem => otherItem.classList.remove('active'));

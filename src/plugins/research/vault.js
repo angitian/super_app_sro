@@ -3,7 +3,7 @@ export async function fetchAndRenderEntities() {
     // Keeping it here for reference, but it will be removed in the future.
 }
 
-async function renderInsights(sourceId) {
+async function loadIntelligence(sourceId) {
     const extractionResults = document.getElementById('extraction-results');
     if (!extractionResults) {
         console.error("Extraction Results element not found in index.html");
