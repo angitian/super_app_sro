@@ -63,10 +63,10 @@ class DBConnection:
             cursor = conn.cursor()
 
             if HAS_CIPHER:
-                key = self._get_user_key(user_id)
                 try:
+                    key = self._get_user_key(user_id)
                     cursor.execute(f"PRAGMA key = \"x'{key}'\";")
-                    cursor.execute("SELECT count(*) FROM sqlite_master;")
+                    cursor.execute("SELECT count(*) FROM sqlite_master;") # Test the key
                 except sqlite.DatabaseError as e:
                     logger.error(f"❌ Database decryption failed for {os.path.basename(target_path)}: {e}")
                     logger.warning("🔑 Possible SRO_MASTER_KEY mismatch detected! Database might be encrypted with a different key.")
