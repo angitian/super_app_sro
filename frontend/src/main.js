@@ -15,17 +15,14 @@ setTimeout(() => {
 
 // Core modules
 import { state } from './core/state.js';
-import { switchView, switchSubView } from './core/router.js';
 import { handleLogin } from './core/auth.js';
-import { initSelector } from './core/projects.js';
-import './core/sidebar.js'; // Attach sidebar listeners
-import './utils/ui.js';     // Attach UI helpers
+import { initApp } from './core/projects.js';
+import { switchView } from './core/router.js';
+import './core/sidebar.js';
+import './utils/ui.js';
 
-// Research plugin modules
+// Import Research plugin modules (but don't initialize them here)
 import { checkEngineStatus } from './plugins/research/dashboard.js';
-import { loadPapers, viewPaperDetail, deletePaper } from './plugins/research/papers.js';
-import { initUpload } from './plugins/research/upload.js';
-import { initChatEngine, populateSourceSelector } from './core/chat_engine.js';
 
 
 // --- Polling Logic ---
@@ -38,13 +35,6 @@ function startPolling() {
             checkEngineStatus();
         }
     }, 8000);
-}
-
-window.logout = () => {
-    alert('กำลงออกจากระบบ...');
-    localStorage.clear();
-    sessionStorage.clear();
-    window.location.href = '/';
 }
 
 // --- Bootstrap ---
@@ -62,129 +52,33 @@ async function bootstrap() {
             console.log('[SRO] Session recovered for:', state.currentUser.username);
         } catch (error) {
             console.error('Error parsing saved user:', error);
-            localStorage.removeItem('sro_user'); // Clear invalid session
+            localStorage.removeItem('sro_user');
             switchView('view-login');
-            return; // Stop bootstrap
+            return;
         }
+
+        // Initialize the app and load the first project
+        await initApp();
 
         if (overlay) {
             overlay.classList.add('hide');
-        }
-        switchView('view-selector');
-        try {
-            await loadProjects();
-        } catch (error) {
-            console.error('Error loading projects after login:', error);
-            // Handle the error gracefully, e.g., display an error message
+            console.log('[SRO] System Ready and Optimized for Researchers.');
         }
     } else {
-        // Default to login view
         switchView('view-login');
     }
 
     startPolling();
 }
 
-// Execute bootstrap
-bootstrap();
-
-// --- ฟังก์ชันใหม่ที่เพิ่มเข้ามา ---
-async function initEventListeners() {
-    // 1. รอฟังเมื่อมีการเลือกโปรเจค
-    document.addEventListener('projectSelected', () => {
-        console.log("Event 'projectSelected' received. Setting up app view listeners...");
-
-        // 2. เมื่อโปรเจคถูกเลือกแล้ว ให้ไปหาปุ่ม Chat และผูก Event ให้มัน
-        const chatNav = document.querySelector('button[data-sub-view="chat"]');
-        if (chatNav) {
-            // ป้องกันการผูก Event ซ้ำซ้อน
-            if (!chatNav.dataset.listenerAttached) {
-                chatNav.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    if (state.currentProject && state.currentProject.sources) {
-                        populateSourceSelector(state.currentProject.sources);
-                    }
-                    switchSubView('chat');
-                });
-                chatNav.dataset.listenerAttached = 'true';
-            }
-        }
-
-        // 3. เรียกใช้ฟังก์ชัน init อื่นๆ ที่จำเป็นหลังจากเลือกโปรเจคแล้ว
-        initUpload();
-        initChatEngine();
-        loadPapers();
-    });
-}
-
-// --- Project Creation ---
-async function loadProjects() {
-    console.log("--- Loading Projects Start ---");
-    const overlay = document.getElementById('init-overlay');
-    try {
-        const res = await fetch(`/api/projects?user_id=${state.currentUser?.id || 1}`);
-        const json = await res.json();
-        const projects = json?.data?.data || json?.data || [];
-
-        console.log("Projects received", projects);
-
-        const projectCardsContainer = document.getElementById('project-cards-container');
-        projectCardsContainer.innerHTML = ''; // Clear existing cards
-
-        if (projects && projects.length > 0) {
-            await initSelector();
-        } else {
-            switchView('view-selector'); // Show selector if no projects
-        }
-    } catch (error) {
-        console.error("Error loading projects:", error);
-        alert("Failed to load projects. Please try again.");
-    } finally {
-        if (overlay) {
-            overlay.classList.add('hide');
-            console.log('[SRO] System Ready and Optimized for Researchers.');
-        }
-    }
-}
-
-// Call loadProjects after successful login or session recovery
-window.loadProjects = loadProjects;
-
-function openChatView() {
-    console.log("Opening chat view and populating sources...");
-    // 1. เติมข้อมูลก่อน
-    if (state.currentProject && state.currentProject.sources) {
-        populateSourceSelector(state.currentProject.sources);
-    }
-    // 2. ค่อยสลับหน้าจอ
-    switchSubView('chat');
-}
-
-// ทำให้ onclick ใน HTML สามารถเรียกใช้ฟังก์ชันนี้ได้
-window.openChatView = openChatView;
-window.createProject = createProject;
-
-// Emergency Exit (Force hide overlay after 4 seconds)
-setTimeout(() => {
-    const overlay = document.getElementById('init-overlay');
-    if (overlay && !overlay.classList.contains('hide')) {
-        overlay.classList.add('hide');
-        console.warn('[SRO] Emergency Exit: Forced hide overlay after 4 seconds.');
-    }
-}, 4000);
-
 // Attach functions to window object
 window.handleLogin = handleLogin;
 window.logout = () => {
-    alert('กำลงออกจากระบบ...');
+    alert('Logging out...');
     localStorage.clear();
     sessionStorage.clear();
     window.location.href = '/';
 }
-window.createProject = createProject;
-window.openChatView = openChatView;
-window.switchView = switchView;
-window.switchSubView = switchSubView;
 
 // Execute bootstrap
 bootstrap();
