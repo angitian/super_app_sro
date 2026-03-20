@@ -48,3 +48,5 @@ export function renderSidebar(projects) {
         });
     });
 }
+
+window.renderSidebar = renderSidebar;

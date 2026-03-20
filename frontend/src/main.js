@@ -56,7 +56,12 @@ async function bootstrap() {
         }
 
         // Initialize the app and load the first project
-        await initApp();
+        const projects = await initProjects();
+        const sidebarList = document.getElementById('sidebar-list');
+        if (sidebarList) {
+            sidebarList.innerHTML = ''; // Clear existing content
+        }
+        renderSidebar(projects);
 
         if (overlay) {
             overlay.classList.add('hide');
