@@ -23,7 +23,7 @@ export function renderSidebar(projects) {
 
     projects.forEach(project => {
         sidebar.innerHTML += `
-            <li>
+            <li data-source-id="${project.id}">
                 <span>${project.name}</span>
                 <span class="status">${project.status}</span>
             </li>
@@ -31,4 +31,19 @@ export function renderSidebar(projects) {
     });
 
     sidebar.innerHTML += '</ul>';
+
+    // Add event listeners to sidebar items
+    const sidebarItems = sidebar.querySelectorAll('li');
+    sidebarItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const sourceId = item.dataset.sourceId;
+            renderInsights(sourceId);
+
+            // Remove active class from other items
+            sidebarItems.forEach(otherItem => otherItem.classList.remove('active'));
+
+            // Add active class to clicked item
+            item.classList.add('active');
+        });
+    });
 }
