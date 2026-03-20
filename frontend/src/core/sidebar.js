@@ -73,8 +73,8 @@ export async function loadSidebarContext() {
                         <div class="flex items-center space-x-2 overflow-hidden flex-1">
                             <input type="checkbox" id="chk-s-${s.source_id}" onchange="toggleSource(${s.source_id}, ${p.id}, this.checked)" ${isSourceSelected ? 'checked' : ''}
                                    class="w-3.5 h-3.5 rounded border-slate-200 bg-white text-purple-600 focus:ring-purple-200 cursor-pointer">
-                            <label for="chk-s-${s.source_id}" class="text-[11px] font-bold text-slate-500 cursor-pointer hover:text-purple-600 transition-colors truncate" title="${s.display_name}">
-                                ${s.display_name}
+                            <label for="chk-s-${s.source_id}" class="text-[11px] font-bold text-slate-500 cursor-pointer hover:text-purple-600 transition-colors truncate" title="${s.filename}">
+                                ${s.filename}
                             </label>
                             <i data-feather="circle" class="w-2 h-2 ml-1 ${statusClass}"></i>
                         </div>
