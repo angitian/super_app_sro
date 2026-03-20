@@ -3,21 +3,11 @@
  * Application entry point. Imports all modules and wires them together.
  */
 
-// Global Safety Timeout (Force hide overlay after 5 seconds)
-setTimeout(() => {
-    const overlay = document.getElementById('init-overlay');
-    if (overlay) {
-        overlay.style.opacity = '0';
-        overlay.classList.add('hide');
-        console.log('[SRO] Global Safety Timeout: Forced hide overlay.');
-    }
-}, 5000);
-
 // Core modules
-import { state } from './core/state.js';
-import { initApp } from './core/projects.js';
-import { handleLogin } from './core/auth.js';
-import { switchView } from './core/router.js';
+import { state } from '../../src/core/state.js';
+import { initProjects } from '../../src/core/projects.js';
+import { handleLogin } from '../../src/core/auth.js';
+import { switchView } from '../../src/core/router.js';
 
 // Import Research plugin modules (but don't initialize them here)
 import { checkEngineStatus } from './plugins/research/dashboard.js';
@@ -129,6 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
         chatButton.addEventListener('click', () => switchPage('page-chat'));
     }
 });
+
+// Attach functions to window object
+window.initProjects = initProjects;
 
 // Execute bootstrap
 bootstrap();
