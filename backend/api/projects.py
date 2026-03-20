@@ -7,12 +7,12 @@ router = APIRouter(prefix="/api/projects", tags=["Projects"])
 logger = logging.getLogger("ProjectsAPI")
 
 @router.get("")
-async def list_projects(user_id: int = Query(..., description="The ID of the user whose projects are to be listed")):
-    """Lists all projects for a user."""
+async def list_projects(user_id: int = Query(..., description="...")):
     try:
         gov = GovernanceRepository(db_manager, user_id=user_id)
         projects = await gov.list_projects(user_id)
-        return {"status": "success", "data": projects}
+        # ส่งเฉพาะลิสต์ออกไป เพื่อให้ Frontend รับ Array(X) ได้เลย
+        return projects 
     except Exception as e:
         logger.error(f"Error listing projects: {e}")
         raise HTTPException(status_code=500, detail=str(e))
