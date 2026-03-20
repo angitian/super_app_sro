@@ -45,10 +45,20 @@ class WorkbenchApp {
     }
 
     renderIntelligencePanel() {
+import { renderChatInterface } from './../plugins/research/chat.js';
+import { fetchAndRenderEntities } from './../plugins/research/vault.js';
+
         return `<div>Intelligence Panel Content</div>`;
+    }
+
+    // Call the research plugin functions
+    loadResearchPlugins() {
+        renderChatInterface();
+        fetchAndRenderEntities();
     }
 }
 
 const app = new WorkbenchApp();
 app.initialize();
+app.loadResearchPlugins();
 ```
