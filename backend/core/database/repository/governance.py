@@ -75,14 +75,32 @@ class GovernanceRepository:
             logger.error(f"❌ register_usage Error: {e}")
 
     async def list_projects(self, user_id: int) -> List[Dict]:
-        """ดึงรายชื่อโปรเจกต์ทั้งหมดที่มีในสิทธิ์ของผู้ใช้"""
-        query = "SELECT id, project_name, status, created_at FROM core_projects WHERE user_id = ? ORDER BY id DESC"
+        """ดึงรายชื่อโปรเจกต์ทั้งหมด พร้อมไฟล์ sources ที่อยู่ข้างใน"""
+        projects_query = "SELECT id, project_name, objective, status, created_at FROM core_projects WHERE user_id = ? ORDER BY id DESC"
+        sources_query = "SELECT id, project_id, filename FROM sources" # ดึงเฉพาะ field ที่จำเป็น
+        
         try:
             with self._get_conn() as conn:
-                rows = conn.execute(query, (user_id,)).fetchall()
-                return [dict(row) for row in rows]
+                # 1. ดึงข้อมูลโปรเจคทั้งหมด
+                projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
+                
+                # 2. ดึงข้อมูล sources ทั้งหมด (ใน user database นั้น)
+                # เราสามารถปรับปรุงให้ดีขึ้นได้โดยการ query เฉพาะ project_id ที่มีอยู่
+                project_ids = tuple(p['id'] for p in projects)
+                if not project_ids:
+                    return [] # ไม่มีโปรเจค ก็ไม่ต้อง query sources
+
+                # ใช้ placeholder (?) สำหรับ project_ids
+                sources_query_for_projects = f"SELECT id, project_id, filename FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"
+                sources = [dict(row) for row in conn.execute(sources_query_for_projects, project_ids).fetchall()]
+                
+                # 3. นำ sources มาจัดกลุ่มใส่ในแต่ละโปรเจค
+                for p in projects:
+                    p['sources'] = [s for s in sources if s['project_id'] == p['id']]
+                    
+                return projects
         except Exception as e:
-            logger.error(f"❌ list_projects Error: {e}")
+            logger.error(f"❌ list_projects (with sources) Error: {e}")
             return []
 
     async def create_project(self, user_id: int, project_name: str, objective: str = "") -> Optional[int]:
