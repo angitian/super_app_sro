@@ -1,4 +1,6 @@
 import { ProjectService } from './services/project.js';
+import { initProjects, renderSidebar } from './projects.js';
+import { state } from './state.js';
 
 class WorkbenchApp {
     constructor() {
@@ -9,13 +11,13 @@ class WorkbenchApp {
 
     async initialize() {
         try {
-            // Fetch projects for user ID 1
-            this.projects = await this.projectService.getProjects(1);
+            // Fetch projects using the new projects.js
+            this.projects = await initProjects();
             console.log('Projects loaded:', this.projects);
 
-            // Initialize plugins (example)
-            // this.registerPlugin(new DashboardPlugin());
-            // this.registerPlugin(new ChatPlugin());
+            // Render the sidebar with projects
+            renderSidebar(this.projects);
+
             this.render();
         } catch (error) {
             console.error('Failed to initialize WorkbenchApp:', error);
