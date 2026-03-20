@@ -77,14 +77,19 @@ class DBConnection:
 
             # 1. ใส่ Key ก่อน (สำหรับ SQLCipher)
             if HAS_CIPHER:
-                key = self.master_key 
+                key = self.master_key
                 cursor.execute(f"PRAGMA key = '{key}';")
-                # ทดสอบ Key
-                cursor.execute("SELECT count(*) FROM sqlite_master;") 
+                try:
+                    # ทดสอบ Key
+                    cursor.execute("SELECT count(*) FROM sqlite_master;")
+                    logger.info("✅ Master Key verified successfully.")
+                except Exception as e:
+                    logger.critical(f"❌ Master Key verification failed: {e}", exc_info=True)
+                    raise
 
             # 2. เปิดโหมด WAL (ตอนนี้จะรันผ่านแล้วเพราะไม่อยู่ใน Transaction)
             cursor.execute("PRAGMA journal_mode=WAL;")
-            cursor.execute("PRAGMA synchronous=NORMAL;") 
+            cursor.execute("PRAGMA synchronous=NORMAL;")
 
             # --- จุดที่ต้องระวัง: กลับมาใช้โหมด Transaction ปกติสำหรับการเขียน Schema ---
             if is_new_db:
