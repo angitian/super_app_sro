@@ -15,11 +15,9 @@ setTimeout(() => {
 
 // Core modules
 import { state } from './core/state.js';
-import { handleLogin } from './core/auth.js';
 import { initApp } from './core/projects.js';
+import { handleLogin } from './core/auth.js';
 import { switchView } from './core/router.js';
-import './core/sidebar.js';
-import './utils/ui.js';
 
 // Import Research plugin modules (but don't initialize them here)
 import { checkEngineStatus } from './plugins/research/dashboard.js';
