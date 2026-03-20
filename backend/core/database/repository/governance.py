@@ -103,11 +103,19 @@ class GovernanceRepository:
                         # ดึงข้อมูลใหม่อีกครั้งหลัง Update
                         projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
 
+                # Auto-seed if still empty
+                if not projects:
+                    logger.info("🫘 Auto-seeding initial project and source...")
+                    conn.execute("INSERT INTO core_projects (id, user_id, project_name, objective, status) VALUES (1, 1, 'งานวิจัยทดสอบ (Auto-Seed)', 'ตรวจสอบระบบ NotebookLM Layout', 'active')")
+                    conn.execute("INSERT INTO sources (id, project_id, user_id, filename, status) VALUES (1, 1, 1, 'test_paper.pdf', 'completed')")
+                    conn.commit()
+                    projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
+
                 # 2. ดึงข้อมูล sources ทั้งหมด (ใน user database นั้น)
                 # เราสามารถปรับปรุงให้ดีขึ้นได้โดยการ query เฉพาะ project_id ที่มีอยู่
                 project_ids = tuple(p['id'] for p in projects)
                 if not project_ids:
-                    return []  # ไม่มีโปรเจค ก็ไม่ต้อง query sources
+                    return [] # ไม่มีโปรเจค ก็ไม่ต้อง query sources
 
                 # ใช้ placeholder (?) สำหรับ project_ids
                 sources_query_for_projects = f"SELECT id, project_id, filename FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"
