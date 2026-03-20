@@ -7,14 +7,27 @@ router = APIRouter(prefix="/api/projects", tags=["Projects"])
 logger = logging.getLogger("ProjectsAPI")
 
 @router.get("")
-async def list_projects(user_id: int = Query(..., description="...")):
+async def list_projects(user_id: int = Query(..., description="The user ID to fetch projects for")):
     try:
+        # 1. สร้าง Repository และดึงข้อมูล
         gov = GovernanceRepository(db_manager, user_id=user_id)
         projects = await gov.list_projects(user_id)
-        logger.info(f"Fetched {len(projects)} projects for user {user_id}")
-        return {"status": "success", "data": projects}
+        
+        # 2. ป้องกันกรณี projects เป็น None ให้กลายเป็น []
+        if projects is None:
+            projects = []
+            
+        logger.info(f"🚀 [API] Fetched {len(projects)} projects for user {user_id}")
+        
+        # 3. ส่งข้อมูลกลับในรูปแบบที่ core/projects.js ต้องการ
+        return {
+            "status": "success", 
+            "data": projects
+        }
+        
     except Exception as e:
-        logger.error(f"Error listing projects: {e}")
+        logger.error(f"❌ [API] Error listing projects: {e}")
+        # กรณี Error ควรส่ง 500 กลับไปเพื่อให้ Frontend ทราบ
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/tree")

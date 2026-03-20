@@ -77,51 +77,44 @@ class GovernanceRepository:
     async def list_projects(self, user_id: int) -> List[Dict]:
         """ดึงรายชื่อโปรเจกต์ทั้งหมด พร้อมไฟล์ sources ที่อยู่ข้างใน"""
         projects_query = "SELECT id, project_name, objective, status, created_at FROM core_projects WHERE user_id = ? ORDER BY id DESC"
-        sources_query = "SELECT id, project_id, filename FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"  # ดึงเฉพาะ field ที่จำเป็น
+        #sources_query = "SELECT id, project_id, filename FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"  # ดึงเฉพาะ field ที่จำเป็น
 
         try:
             with self._get_conn() as conn:
-                # 1. ดึงข้อมูลโปรเจกต์ตามปกติ
+                # 1. ลองดึงข้อมูลตาม user_id ที่ส่งมา (ปกติคือ 1)
                 projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
 
-                # 💡 จุดแก้ไข: ถ้าหาไม่เจอ ให้ย้ายทั้งยูนิต (Project + Sources)
+                # 💡 [จุดสำคัญ] ถ้าไม่เจอ ให้ทำ Re-map หรือ Seed ก่อนดึง Sources
                 if not projects and user_id == 1:
-                    logger.info("⚠️ ไม่พบข้อมูลสำหรับ User 1 กำลังตรวจสอบข้อมูลหลงเหลือใน User 0...")
-                    
-                    # ตรวจสอบก่อนว่าใน User 0 มีของจริงไหม
+                    logger.info("⚠️ ไม่พบข้อมูลสำหรับ User 1 กำลังตรวจสอบ User 0...")
                     check_zero = conn.execute("SELECT COUNT(*) FROM core_projects WHERE user_id = 0").fetchone()[0]
                     
                     if check_zero > 0:
-                        # ✅ ย้ายโปรเจกต์
+                        # ย้ายข้อมูลจาก 0 ไป 1
                         conn.execute("UPDATE core_projects SET user_id = 1 WHERE user_id = 0")
-                        # ✅ ย้ายไฟล์ (Sources) - สำคัญมาก! ถ้าไม่ย้ายตรงนี้ Sidebar จะว่างเปล่า
                         conn.execute("UPDATE sources SET user_id = 1 WHERE user_id = 0")
-                        
                         conn.commit()
-                        logger.info(f"✅ Re-mapped {check_zero} projects and related sources to User 1")
-                        
-                        # ดึงข้อมูลใหม่อีกครั้งหลัง Update
+                        logger.info(f"✅ Re-mapped {check_zero} projects to User 1")
+                        projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
+                    else:
+                        # 🌱 ถ้าไม่มีทั้ง 0 และ 1 ให้ Seed ข้อมูลใหม่เลย
+                        logger.info("🫘 Auto-seeding initial project...")
+                        conn.execute("INSERT INTO core_projects (user_id, project_name, objective, status) VALUES (1, 'งานวิจัยการเกษตร (Seed)', 'วิเคราะห์ข้อมูลการเกษตรแม่นยำ', 'active')")
+                        new_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
+                        conn.execute("INSERT INTO sources (project_id, user_id, filename, status) VALUES (?, 1, 'research_paper_01.pdf', 'completed')", (new_id,))
+                        conn.commit()
                         projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
 
-                # Auto-seed if still empty
-                if not projects:
-                    logger.info("🫘 Auto-seeding initial project and source...")
-                    conn.execute("INSERT INTO core_projects (id, user_id, project_name, objective, status) VALUES (1, 1, 'งานวิจัยทดสอบ (Auto-Seed)', 'ตรวจสอบระบบ NotebookLM Layout', 'active')")
-                    conn.execute("INSERT INTO sources (id, project_id, user_id, filename, status) VALUES (1, 1, 1, 'test_paper.pdf', 'completed')")
-                    conn.commit()
-                    projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
-
-                # 2. ดึงข้อมูล sources ทั้งหมด (ใน user database นั้น)
-                # เราสามารถปรับปรุงให้ดีขึ้นได้โดยการ query เฉพาะ project_id ที่มีอยู่
+                # 2. เมื่อมี projects แล้วค่อยดึง sources มาใส่
                 project_ids = tuple(p['id'] for p in projects)
                 if not project_ids:
-                    return [] # ไม่มีโปรเจค ก็ไม่ต้อง query sources
+                    return []
 
-                # ใช้ placeholder (?) สำหรับ project_ids
-                sources_query_for_projects = f"SELECT id, project_id, filename FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"
+                # ใช้ placeholder สำหรับ sources_query
+                sources_query_for_projects = f"SELECT id, project_id, filename, status FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"
                 sources = [dict(row) for row in conn.execute(sources_query_for_projects, project_ids).fetchall()]
 
-                # 3. นำ sources มาจัดกลุ่มใส่ในแต่ละโปรเจค
+                # 3. จัดกลุ่มใส่ Project
                 for p in projects:
                     p['sources'] = [s for s in sources if s['project_id'] == p['id']]
 
@@ -163,36 +156,37 @@ class GovernanceRepository:
             return False
 
     async def get_project_tree(self, user_id: int) -> List[Dict]:
-        """ดึงรายการ Project พร้อม Source ทั้งหมดที่อยู่ข้างใน (Tree Structure)"""
-        projects_query = "SELECT id, project_name FROM core_projects WHERE user_id = ? ORDER BY id DESC"
+        """ดึงข้อมูลโปรเจกต์และไฟล์จริง (ดึงทั้งหมดเพื่อตรวจสอบ)"""
+        # 1. ปรับ Query ให้ดึงโปรเจกต์ทั้งหมดที่มีในระบบก่อน (เพื่อหาว่าข้อมูลจริงอยู่ที่ไหน)
+        projects_query = "SELECT id, project_name, user_id FROM core_projects ORDER BY id DESC"
         sources_query = "SELECT id as source_id, project_id, filename, status, metadata_json FROM sources ORDER BY id DESC"
 
         try:
             with self._get_conn() as conn:
-                projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
+                # ดึงโปรเจกต์ทั้งหมด (Temporary remove WHERE user_id)
+                projects = [dict(row) for row in conn.execute(projects_query).fetchall()]
+                
+                if not projects:
+                    logger.warning("🔎 No projects found at all in master_vault.db")
+                    return []
 
-                # หากไม่พบข้อมูลภายใต้ user_id = 1 ให้ลองตรวจสอบภายใต้ user_id = 0 (fallback)
-                if not projects and user_id == 1:
-                    projects = [dict(row) for row in conn.execute(projects_query, (0,)).fetchall()]
-                    logger.warning("⚠️ No projects found for user_id 1, falling back to user_id 0.")
-
+                # ดึง Sources ทั้งหมด
                 sources = [dict(row) for row in conn.execute(sources_query).fetchall()]
 
-                # พยายาม parse metadata ถ้ามันมีชื่อซ่อนอยู่
+                # Parse Metadata (display_name)
                 for s in sources:
                     try:
+                        s['display_name'] = s['filename']
                         if s.get('metadata_json'):
                             meta = json.loads(s['metadata_json']) if isinstance(s['metadata_json'], str) else s['metadata_json']
-                            ai_meta = meta.get('ai_metadata', {})
-                            s['display_name'] = ai_meta.get('title') or s['filename']
-                        else:
-                            s['display_name'] = s['filename']
-                    except Exception:
+                            s['display_name'] = meta.get('ai_metadata', {}).get('title') or s['filename']
+                    except:
                         s['display_name'] = s['filename']
 
-                # Group sources by project
+                # Grouping
                 for p in projects:
                     p['sources'] = [s for s in sources if s['project_id'] == p['id']]
+                    logger.info(f"📁 Project '{p['project_name']}' (ID:{p['id']}) has {len(p['sources'])} files.")
 
                 return projects
         except Exception as e:
