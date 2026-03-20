@@ -86,8 +86,13 @@ class GovernanceRepository:
 
                 # หากไม่พบข้อมูลภายใต้ user_id = 1 ให้ลองตรวจสอบภายใต้ user_id = 0 (fallback)
                 if not projects and user_id == 1:
-                    projects = [dict(row) for row in conn.execute(projects_query, (0,)).fetchall()]
-                    logger.warning("⚠️ No projects found for user_id 1, falling back to user_id 0.")
+                    update_query = "UPDATE core_projects SET user_id = 1 WHERE user_id = 0"
+                    conn.execute(update_query)
+                    conn.commit()
+                    logger.info("✅ Successfully re-mapped projects from user 0 to user 1")
+                    
+                    # ลองดึงข้อมูลโปรเจกต์อีกครั้ง
+                    projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
 
                 # 2. ดึงข้อมูล sources ทั้งหมด (ใน user database นั้น)
                 # เราสามารถปรับปรุงให้ดีขึ้นได้โดยการ query เฉพาะ project_id ที่มีอยู่
