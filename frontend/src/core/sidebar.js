@@ -19,7 +19,7 @@ export async function loadSidebarContext() {
         const res = await fetch(`/api/projects/tree?user_id=${uid}`);
         const json = await res.json();
 
-        if (json.status !== 'success' || !json.data || json.data.length === 0) {
+        if (json?.status !== 'success' || !json?.data || json.data.length === 0) {
             treeContainer.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-4 font-bold uppercase">ไม่พบข้อมูลในระบบ</div>';
             return;
         }

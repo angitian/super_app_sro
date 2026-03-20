@@ -34,7 +34,7 @@ export async function loadPapers() {
         // 1. Fetch Projects to get details (Name, Objective)
         const projRes = await fetch(`/api/projects?user_id=${uid}`);
         const projJson = await projRes.json();
-        const allProjects = projJson.data || [];
+        const allProjects = projJson?.data || [];
         const activeProjects = allProjects.filter(p => state.selectedProjects.includes(p.id));
 
         // 2. Fetch Sources
