@@ -11,8 +11,8 @@ async def list_projects(user_id: int = Query(..., description="...")):
     try:
         gov = GovernanceRepository(db_manager, user_id=user_id)
         projects = await gov.list_projects(user_id)
-        # ส่งเฉพาะลิสต์ออกไป เพื่อให้ Frontend รับ Array(X) ได้เลย
-        return projects 
+        logger.info(f"Fetched {len(projects)} projects for user {user_id}")
+        return {"status": "success", "data": projects}
     except Exception as e:
         logger.error(f"Error listing projects: {e}")
         raise HTTPException(status_code=500, detail=str(e))
