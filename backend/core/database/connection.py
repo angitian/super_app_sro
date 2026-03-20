@@ -30,7 +30,6 @@ class DBConnection:
         self.base_dir = os.path.abspath(base_data_dir)
         self.master_path = os.path.join(self.base_dir, "master_vault.db")
         self.users_dir = os.path.join(self.base_dir, "users")
-        os.makedirs(self.users_dir, exist_ok=True)
         #self.master_key = os.getenv("SRO_MASTER_KEY", "your_default_strong_key_here")
         self._ensure_master_exists()
 
@@ -49,15 +48,13 @@ class DBConnection:
 
     @contextmanager
     def get_connection(self, user_id: Optional[int] = None):
-        """
-        [V4 - Simplified]
-        Gets a connection. If the DB is new, it now creates ALL schemas
-        (Core + all imported plugin schemas) automatically.
-        The 'initial_queries' argument is no longer needed.
-        """
+        """Gets a connection to the master database."""
         conn = None
+        # The following line is not needed anymore
+        # os.makedirs(self.users_dir, exist_ok=True)
+
         is_user_request = user_id is not None
-        target_path = os.path.join(self.users_dir, f"user_{user_id}.db") if is_user_request else self.master_path
+        target_path = self.master_path
         
         try:
             is_new_db = not os.path.exists(target_path)
@@ -78,42 +75,18 @@ class DBConnection:
                     raise  # Re-raise the exception to prevent further operations
 
             if is_new_db:
-                logger.info(f"🏗️ Initializing NEW DB: {os.path.basename(target_path)}")
+                logger.info(f"🏗️ Initializing NEW Master DB: {os.path.basename(self.master_path)}")
                 all_queries = []
-                if is_user_request:
-                    # --- THIS IS THE FIX ---
-                    # Combine all schemas for a user DB automatically
-                    all_queries.extend(CoreSchema.get_user_queries())
-                    all_queries.extend(ResearchSchema.get_queries())
-                    all_queries.extend(FullResearchSchema.get_plugin_queries())
-                    logger.info("  -> Combined schemas for Core, Research, and Full Research plugins.")
-                    # ------------------------
-                else: # Master DB
-                    all_queries = CoreSchema.get_master_queries()
+                all_queries = CoreSchema.get_master_queries() + CoreSchema.get_user_queries()
 
                 if all_queries:
                     for query in all_queries:
                         cursor.execute(query.strip())
                     conn.commit()
                     logger.info(f"  -> Schema creation complete with {len(all_queries)} queries.")
-
-
-                if is_user_request:
-                    logger.info("  -> Seeding initial user data...")
-                    cursor.execute(
-                        "INSERT OR IGNORE INTO core_projects (id, user_id, project_name, objective) VALUES (?, ?, ?, ?)",
-                        (1, user_id, "My First Research Project", "This is an auto-generated project to get you started.")
-                    )
-                    conn.commit()
-                    logger.info("  -> Default project created successfully.")
                     
-            if is_user_request and os.path.exists(self.master_path):
-                # (ATTACH logic remains the same)
-                try:
-                    cursor.execute("DETACH DATABASE master;")
-                except sqlite.OperationalError: pass
-                attach_query = f"ATTACH DATABASE '{self.master_path}' AS master KEY \"x'{self.master_key}'\";"
-                cursor.execute(attach_query)
+            # The following lines are not needed anymore
+            #if is_user_request and os.path.exists(self.master_path):
             
             yield conn
         except Exception as e:

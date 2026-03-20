@@ -94,8 +94,8 @@ class CoreSchema:
     CREATE_SOURCES_TABLE = """
     CREATE TABLE IF NOT EXISTS sources (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
         project_id INTEGER NOT NULL,
-        user_id INTEGER,
         plugin_id INTEGER DEFAULT 1,
         file_hash TEXT,
         filename TEXT,
