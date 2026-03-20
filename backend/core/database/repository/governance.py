@@ -77,27 +77,32 @@ class GovernanceRepository:
     async def list_projects(self, user_id: int) -> List[Dict]:
         """ดึงรายชื่อโปรเจกต์ทั้งหมด พร้อมไฟล์ sources ที่อยู่ข้างใน"""
         projects_query = "SELECT id, project_name, objective, status, created_at FROM core_projects WHERE user_id = ? ORDER BY id DESC"
-        sources_query = "SELECT id, project_id, filename FROM sources" # ดึงเฉพาะ field ที่จำเป็น
-        
+        sources_query = "SELECT id, project_id, filename FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"  # ดึงเฉพาะ field ที่จำเป็น
+
         try:
             with self._get_conn() as conn:
                 # 1. ดึงข้อมูลโปรเจคทั้งหมด
                 projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
-                
+
+                # หากไม่พบข้อมูลภายใต้ user_id = 1 ให้ลองตรวจสอบภายใต้ user_id = 0 (fallback)
+                if not projects and user_id == 1:
+                    projects = [dict(row) for row in conn.execute(projects_query, (0,)).fetchall()]
+                    logger.warning("⚠️ No projects found for user_id 1, falling back to user_id 0.")
+
                 # 2. ดึงข้อมูล sources ทั้งหมด (ใน user database นั้น)
                 # เราสามารถปรับปรุงให้ดีขึ้นได้โดยการ query เฉพาะ project_id ที่มีอยู่
                 project_ids = tuple(p['id'] for p in projects)
                 if not project_ids:
-                    return [] # ไม่มีโปรเจค ก็ไม่ต้อง query sources
+                    return []  # ไม่มีโปรเจค ก็ไม่ต้อง query sources
 
                 # ใช้ placeholder (?) สำหรับ project_ids
                 sources_query_for_projects = f"SELECT id, project_id, filename FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"
                 sources = [dict(row) for row in conn.execute(sources_query_for_projects, project_ids).fetchall()]
-                
+
                 # 3. นำ sources มาจัดกลุ่มใส่ในแต่ละโปรเจค
                 for p in projects:
                     p['sources'] = [s for s in sources if s['project_id'] == p['id']]
-                    
+
                 return projects
         except Exception as e:
             logger.error(f"❌ list_projects (with sources) Error: {e}")
@@ -139,12 +144,18 @@ class GovernanceRepository:
         """ดึงรายการ Project พร้อม Source ทั้งหมดที่อยู่ข้างใน (Tree Structure)"""
         projects_query = "SELECT id, project_name FROM core_projects WHERE user_id = ? ORDER BY id DESC"
         sources_query = "SELECT id as source_id, project_id, filename, status, metadata_json FROM sources ORDER BY id DESC"
-        
+
         try:
             with self._get_conn() as conn:
                 projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
+
+                # หากไม่พบข้อมูลภายใต้ user_id = 1 ให้ลองตรวจสอบภายใต้ user_id = 0 (fallback)
+                if not projects and user_id == 1:
+                    projects = [dict(row) for row in conn.execute(projects_query, (0,)).fetchall()]
+                    logger.warning("⚠️ No projects found for user_id 1, falling back to user_id 0.")
+
                 sources = [dict(row) for row in conn.execute(sources_query).fetchall()]
-                
+
                 # พยายาม parse metadata ถ้ามันมีชื่อซ่อนอยู่
                 for s in sources:
                     try:
@@ -156,11 +167,11 @@ class GovernanceRepository:
                             s['display_name'] = s['filename']
                     except Exception:
                         s['display_name'] = s['filename']
-                
+
                 # Group sources by project
                 for p in projects:
                     p['sources'] = [s for s in sources if s['project_id'] == p['id']]
-                    
+
                 return projects
         except Exception as e:
             logger.error(f"❌ get_project_tree Error: {e}")
