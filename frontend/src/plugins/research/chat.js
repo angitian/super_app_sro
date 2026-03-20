@@ -21,7 +21,10 @@ export function initChat() {
 
         // Allow Enter key to submit
         document.getElementById('chat-input')?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChat();
+            }
         });
     }
 }
@@ -39,10 +42,8 @@ export async function sendChat() {
 
     // User message bubble
     history.innerHTML += `
-        <div class="flex justify-end mb-6">
-            <div class="bg-brand-indigo px-6 py-4 rounded-[1.5rem] rounded-tr-none max-w-2xl text-white shadow-lg">
-                <p class="text-base font-bold leading-relaxed">${escapeHtml(msg)}</p>
-            </div>
+        <div class="chat-bubble user">
+            <p>${escapeHtml(msg)}</p>
         </div>
     `;
     history.scrollTop = history.scrollHeight;
@@ -50,21 +51,10 @@ export async function sendChat() {
     // AI Loading State (Human language)
     const loaderId = 'loader-' + Date.now();
     history.innerHTML += `
-        <div id="${loaderId}" class="flex items-start space-x-4 mb-6 anim-float">
-            <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center flex-shrink-0 border border-black/5 shadow-sm">
-                <i data-feather="cpu" class="w-5 h-5 text-brand-indigo"></i>
-            </div>
-            <div class="glass px-6 py-4 rounded-[1.5rem] rounded-tl-none border border-black/5 flex flex-col space-y-2">
-                <div class="flex items-center space-x-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-brand-indigo animate-bounce" style="animation-delay:0ms"></span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-brand-indigo animate-bounce" style="animation-delay:150ms"></span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-brand-indigo animate-bounce" style="animation-delay:300ms"></span>
-                </div>
-                <p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mt-1">SRO AI กำลังประมวลผลคำตอบจากคลังความรู้...</p>
-            </div>
+        <div id="${loaderId}" class="chat-bubble assistant loading">
+            <p>SRO AI กำลังประมวลผลคำตอบ...</p>
         </div>
     `;
-    if (window.feather) feather.replace();
     history.scrollTop = history.scrollHeight;
 
     // Simulate API Call
@@ -72,31 +62,20 @@ export async function sendChat() {
 
     const loaderEl = document.getElementById(loaderId);
     if (loaderEl) {
+        // Replace loading state with AI response
         loaderEl.outerHTML = `
-        <div class="flex items-start space-x-4 mb-8">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center flex-shrink-0 border border-indigo-100 shadow-sm">
-                <i data-feather="cpu" class="w-6 h-6 text-brand-indigo"></i>
-            </div>
-            <div class="glass px-8 py-6 rounded-[2rem] rounded-tl-none border border-black/5 max-w-3xl shadow-sm">
-                <div class="flex items-center space-x-3 mb-4">
-                    <span class="bg-brand-indigo text-white text-[10px] font-black px-3 py-1 rounded-full tracking-widest uppercase">ระบบวิเคราะห์ AI</span>
-                    <span class="text-[10px] text-slate-400 font-black uppercase tracking-widest">แหล่งข้อมูล: SRO Knowledge Graph</span>
-                </div>
-                <div class="text-lg leading-relaxed text-slate-700 font-bold space-y-4">
-                    <p>จากการวิเคราะห์ข้อมูลในคลังโปรเจกต์ของคุณ พบว่า <strong>"${escapeHtml(msg)}"</strong> มีความเกี่ยวข้องเชิงเหตุและผลระบุอยู่ในงานวิจัยที่คุณอัปโหลดไว้ครับ</p>
-                    <p class="text-sm font-medium text-slate-500 bg-slate-50 p-4 rounded-xl border border-dashed border-slate-200">ℹ️ ระบบกำลังจำลองการตอบกลับ กรุณาเชื่อมต่อ /api/chat/query เพื่อใช้งานจริง</p>
-                </div>
-            </div>
-        </div>`;
+            <div class="chat-bubble assistant">
+                <p>จากการวิเคราะห์ข้อมูลในคลังโปรเจกต์ของคุณ พบว่า <strong>"${escapeHtml(msg)}"</strong> มีความเกี่ยวข้องเชิงเหตุและผลระบุอยู่ในงานวิจัยที่คุณอัปโหลดไว้ครับ</p>
+                <p class="text-sm font-medium text-slate-500 bg-slate-50 p-4 rounded-xl border border-dashed border-slate-200">ℹ️ ระบบกำลังจำลองการตอบกลับ กรุณาเชื่อมต่อ /api/chat/query เพื่อใช้งานจริง</p>
+            </div>`;
     }
-    if (window.feather) feather.replace();
     history.scrollTop = history.scrollHeight;
 }
 
 /**
  * Inserts a suggested query into the chat input and sends it
  */
-window.suggestQuery = function(text) {
+window.suggestQuery = function (text) {
     const input = document.getElementById('chat-input');
     if (input) {
         input.value = text;
@@ -117,35 +96,31 @@ function buildChatHTML() {
     ];
 
     return `
-    <div class="flex-1 p-10 overflow-y-auto custom-scrollbar" id="chat-history">
-        <div class="flex items-start space-x-4 mb-8">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center flex-shrink-0 border border-indigo-100 shadow-sm">
-                <i data-feather="cpu" class="w-6 h-6 text-brand-indigo"></i>
-            </div>
-            <div class="bg-white px-8 py-6 rounded-[2rem] rounded-tl-none border border-black/5 max-w-3xl shadow-sm">
-                <h3 class="text-xl font-bold mb-2 text-slate-900">สวัสดีครับ! ผมคือผู้ช่วยวิจัยอัจฉริยะ (SRO AI)</h3>
-                <p class="text-lg text-slate-600 font-medium leading-relaxed">ผมเชื่อมต่อกับคลังข้อมูลส่วนตัวของคุณแล้ว คุณสามารถถามคำถามเกี่ยวกับความสัมพันธ์เชิงเหตุผล หรือสรุปเนื้อหาจากเปเปอร์ที่คุณอัปโหลดได้ทันทีครับ</p>
-            </div>
+    <div class="flex-1 p-4 overflow-y-auto" id="chat-history">
+        <div class="chat-bubble assistant">
+            <p>สวัสดีครับ! ผมคือผู้ช่วยวิจัยอัจฉริยะ (SRO AI)</p>
+            <p>ผมเชื่อมต่อกับคลังข้อมูลส่วนตัวของคุณแล้ว คุณสามารถถามคำถามเกี่ยวกับความสัมพันธ์เชิงเหตุผล หรือสรุปเนื้อหาจากเปเปอร์ที่คุณอัปโหลดได้ทันทีครับ</p>
         </div>
     </div>
 
     <!-- Suggested Chips -->
-    <div class="px-10 pb-4 flex flex-wrap gap-2">
+    <div class="p-4 flex flex-wrap gap-2">
         ${suggestions.map(s => `
-            <button onclick="suggestQuery('${s}')" class="px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-full text-xs font-bold hover:border-brand-indigo hover:text-brand-indigo transition-all shadow-sm">
+            <button onclick="suggestQuery('${s}')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-xs font-bold hover:bg-gray-200 transition-all">
                 ${s}
             </button>
         `).join('')}
     </div>
 
-    <div class="p-8 border-t border-black/5 bg-slate-50/50 flex-shrink-0">
-        <div class="relative max-w-5xl mx-auto flex items-center">
-            <textarea id="chat-input" rows="1" class="w-full bg-white border border-slate-200 rounded-[2rem] px-8 py-5 pr-20 focus:ring-4 focus:ring-brand-indigo/10 focus:border-brand-indigo outline-none transition-all resize-none text-lg font-bold shadow-sm" placeholder="พิมพ์คำถามของคุณที่นี่..."></textarea>
-            <button onclick="sendChat()" class="absolute right-3 w-14 h-14 bg-brand-indigo text-white rounded-[1.5rem] flex items-center justify-center hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-500/20 active:scale-95">
-                <i data-feather="send" class="w-6 h-6"></i>
-            </button>
+    <div class="p-4 border-t border-gray-200">
+        <div class="flex rounded-full shadow-md">
+            <textarea id="chat-input" rows="1"
+                class="flex-1 bg-white rounded-full px-4 py-2 focus:outline-none resize-none"
+                placeholder="พิมพ์คำถามของคุณที่นี่..."></textarea>
+            <button onclick="sendChat()"
+                class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full">ส่ง</button>
         </div>
-        <p class="text-center text-[10px] text-slate-400 mt-4 font-bold uppercase tracking-widest">SRO Intelligence AI System : Privacy Protected</p>
+        <p class="text-center text-xs text-gray-500 mt-2">SRO Intelligence AI System : Privacy Protected</p>
     </div>`;
 }
 
