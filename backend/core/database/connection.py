@@ -50,7 +50,7 @@ class DBConnection:
 @contextmanager
 def get_connection(self, user_id: Optional[int] = None):
     """Gets a connection to the master database using a SINGLE MASTER KEY."""
-    conn = None
+    conn = None # Fix: Initialize conn to None
     target_path = self.master_path
     
     try:
