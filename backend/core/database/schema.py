@@ -302,8 +302,8 @@ class CoreSchema:
         "CREATE INDEX IF NOT EXISTS idx_debate_project ON core_debate_logs(project_id);",
         
         # 4. Index สำหรับ Chat System
-        "CREATE INDEX IF NOT EXISTS idx_chat_threads_project ON core_chat_threads(project_id);",
-        "CREATE INDEX IF NOT EXISTS idx_chat_messages_thread ON core_chat_messages(thread_id);",
+        "CREATE INDEX IF NOT EXISTS idx_chat_threads_project ON chat_threads(project_id);",
+        "CREATE INDEX IF NOT EXISTS idx_chat_messages_thread ON chat_messages(thread_id);",
         "CREATE INDEX IF NOT EXISTS idx_chat_summaries_thread ON chat_summaries(thread_id);"
     ] # Removed trailing comma for syntax correctness
                        
