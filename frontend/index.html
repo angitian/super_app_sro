@@ -10,131 +10,8 @@
     <script src="https://unpkg.com/feather-icons"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/chat.css">
-    <style>
-        :root {
-            --brand-indigo: #4F46E5;
-            --brand-purple: #9333EA;
-            --bg-page: #F9FAFB;
-            --bg-card: #FFFFFF;
-            --text-main: #0F172A;
-            --text-muted: #475569;
-            --border-soft: rgba(0, 0, 0, 0.1);
-        }
-
-        .bg-brand-indigo {
-            background-color: var(--brand-indigo) !important;
-            color: white !important;
-        }
-
-        .text-brand-indigo {
-            color: var(--brand-indigo) !important;
-        }
-
-        .border-brand-indigo {
-            border-color: var(--brand-indigo) !important;
-        }
-
-        body {
-            font-family: 'Outfit', sans-serif;
-            background-color: var(--bg-page);
-            color: var(--text-main);
-        }
-
-        /* Glass Effect Overrides for Senior Mode */
-        .glass {
-            background: var(--bg-card);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border-soft);
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-        }
-
-        .glass-dark {
-            background: var(--bg-card);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border-soft);
-            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-        }
-
-        .gradient-text {
-            background: linear-gradient(135deg, var(--brand-indigo) 0%, var(--brand-purple) 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .bg-mesh-light {
-            background-image:
-                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.05) 0, transparent 50%),
-                radial-gradient(at 50% 0%, rgba(147, 51, 234, 0.05) 0, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(79, 70, 229, 0.05) 0, transparent 50%);
-        }
-
-        .senior-card {
-            background: white;
-            border: 2px solid transparent;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            transition: all 0.2s ease-in-out;
-            cursor: pointer;
-        }
-
-        .senior-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--brand-indigo);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-        }
-
-        .hide {
-            display: none !important;
-        }
-
-        .anim-float {
-            animation: float 6s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0% {
-                transform: translateY(0px);
-            }
-
-            50% {
-                transform: translateY(-10px);
-            }
-
-            100% {
-                transform: translateY(0px);
-            }
-        }
-
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(0, 0, 0, 0.1);
-            border-radius: 10px;
-        }
-
-        .fade-in {
-            animation: fadeIn 0.35s ease-in-out;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-    </style>
 </head>
 
 <body class="bg-page text-main min-h-screen overflow-hidden bg-mesh-light">
@@ -528,5 +405,4 @@
     <!-- ===== SCRIPTS ===== -->
     <script type="module" src="/src/main.js?v=999"></script>
 </body>
-
 </html>
