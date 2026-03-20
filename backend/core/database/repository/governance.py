@@ -84,27 +84,6 @@ class GovernanceRepository:
                 # 1. ลองดึงข้อมูลตาม user_id ที่ส่งมา (ปกติคือ 1)
                 projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
 
-                # 💡 [จุดสำคัญ] ถ้าไม่เจอ ให้ทำ Re-map หรือ Seed ก่อนดึง Sources
-                if not projects and user_id == 1:
-                    logger.info("⚠️ ไม่พบข้อมูลสำหรับ User 1 กำลังตรวจสอบ User 0...")
-                    check_zero = conn.execute("SELECT COUNT(*) FROM core_projects WHERE user_id = 0").fetchone()[0]
-                    
-                    if check_zero > 0:
-                        # ย้ายข้อมูลจาก 0 ไป 1
-                        conn.execute("UPDATE core_projects SET user_id = 1 WHERE user_id = 0")
-                        conn.execute("UPDATE sources SET user_id = 1 WHERE user_id = 0")
-                        conn.commit()
-                        logger.info(f"✅ Re-mapped {check_zero} projects to User 1")
-                        projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
-                    else:
-                        # 🌱 ถ้าไม่มีทั้ง 0 และ 1 ให้ Seed ข้อมูลใหม่เลย
-                        logger.info("🫘 Auto-seeding initial project...")
-                        conn.execute("INSERT INTO core_projects (user_id, project_name, objective, status) VALUES (1, 'งานวิจัยการเกษตร (Seed)', 'วิเคราะห์ข้อมูลการเกษตรแม่นยำ', 'active')")
-                        new_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
-                        conn.execute("INSERT INTO sources (project_id, user_id, filename, status) VALUES (?, 1, 'research_paper_01.pdf', 'completed')", (new_id,))
-                        conn.commit()
-                        projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
-
                 # 2. เมื่อมี projects แล้วค่อยดึง sources มาใส่
                 project_ids = tuple(p['id'] for p in projects)
                 if not project_ids:
