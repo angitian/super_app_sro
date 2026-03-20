@@ -46,12 +46,17 @@ async function bootstrap() {
         }
 
         // Initialize the app and load the first project
-        const projects = await initProjects();
-        const sidebarList = document.getElementById('sidebar-list');
-        if (sidebarList) {
-            sidebarList.innerHTML = ''; // Clear existing content
+        try {
+            const projects = await initProjects();
+            const sidebarList = document.getElementById('sidebar-list');
+            if (sidebarList) {
+                sidebarList.innerHTML = ''; // Clear existing content
+            }
+            renderSidebar(projects);
+        } catch (error) {
+            console.error("Failed to initialize projects:", error);
+            // Handle the error appropriately, e.g., display an error message to the user
         }
-        renderSidebar(projects);
 
         if (overlay) {
             overlay.classList.add('hide');
