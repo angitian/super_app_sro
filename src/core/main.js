@@ -1,64 +1,43 @@
-import { ProjectService } from './services/project.js';
-import { initProjects, renderSidebar } from './projects.js';
-import { state } from './state.js';
-
 class WorkbenchApp {
     constructor() {
-        this.plugins = [];
         this.projects = [];
-        this.projectService = new ProjectService();
     }
 
     async initialize() {
         try {
-            // Fetch projects using the new projects.js
-            this.projects = await initProjects();
-            console.log('Projects loaded:', this.projects);
-
-            // Render the sidebar with projects
-            renderSidebar(this.projects);
-
+            const response = await fetch('/api/projects?user_id=1');
+            this.projects = await response.json();
             this.render();
         } catch (error) {
-            console.error('Failed to initialize WorkbenchApp:', error);
+            console.error('Failed to fetch projects:', error);
         }
     }
 
-    registerPlugin(plugin) {
-        this.plugins.push(plugin);
-        plugin.onRegister(this);
-    }
-
     render() {
-        // Render the base layout
         document.getElementById('sidebar').innerHTML = this.renderSidebar();
         document.getElementById('workspace').innerHTML = this.renderWorkspace();
         document.getElementById('intelligence-panel').innerHTML = this.renderIntelligencePanel();
     }
 
     renderSidebar() {
-        return `<div>Sidebar Content</div>`;
+        // Render projects in the sidebar
+        let sidebarContent = '<h3>Projects</h3><ul>';
+        this.projects.forEach(project => {
+            sidebarContent += `<li>${project.name}</li>`;
+        });
+        sidebarContent += '</ul>';
+        return sidebarContent;
     }
 
     renderWorkspace() {
-        return `<div>Workspace Content</div>`;
+        return '<h2>Workspace</h2><p>Select a project to begin.</p>';
     }
 
     renderIntelligencePanel() {
-import { renderChatInterface } from './../plugins/research/chat.js';
-import { fetchAndRenderEntities } from './../plugins/research/vault.js';
-
-        return `<div>Intelligence Panel Content</div>`;
-    }
-
-    // Call the research plugin functions
-    loadResearchPlugins() {
-        renderChatInterface();
-        fetchAndRenderEntities();
+        return '<h3>Intelligence Panel</h3><p>Project details and insights.</p>';
     }
 }
 
 const app = new WorkbenchApp();
 app.initialize();
-app.loadResearchPlugins();
 ```
