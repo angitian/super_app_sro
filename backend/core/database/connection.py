@@ -46,61 +46,48 @@ class DBConnection:
         seed = f"{self.master_key}:{user_id}".encode()
         return hashlib.sha256(seed).hexdigest()
 
-    @contextmanager
-    def get_connection(self, user_id: Optional[int] = None):
-        """Gets a connection to the master database."""
-        conn = None
-        # The following line is not needed anymore
-        # os.makedirs(self.users_dir, exist_ok=True)
+    # แก้ไขฟังก์ชัน get_connection ใน connection.py
+@contextmanager
+def get_connection(self, user_id: Optional[int] = None):
+    """Gets a connection to the master database using a SINGLE MASTER KEY."""
+    conn = None
+    target_path = self.master_path
+    
+    try:
+        is_new_db = not os.path.exists(target_path)
+        conn = sqlite.connect(target_path, timeout=120.0)
+        conn.row_factory = sqlite.Row
+        cursor = conn.cursor()
 
-        is_user_request = user_id is not None
-        target_path = self.master_path
-        
-        try:
-            is_new_db = not os.path.exists(target_path)
-            conn = sqlite.connect(target_path, timeout=120.0)
-            conn.row_factory = sqlite.Row
-            cursor = conn.cursor()
+        if HAS_CIPHER:
+            # ใช้ Master Key เพียงอย่างเดียวสำหรับ Master DB
+            key = self.master_key 
+            # แนะนำให้ใช้ Key แบบ String ปกติ หรือ x'hex' ให้แน่นอน
+            cursor.execute(f"PRAGMA key = '{key}';") 
+            cursor.execute("SELECT count(*) FROM sqlite_master;") # Test the key
 
-            if HAS_CIPHER:
-                try:
-                    key = self._get_user_key(user_id)
-                    cursor.execute(f"PRAGMA key = \"x'{key}'\";")
-                    cursor.execute("SELECT count(*) FROM sqlite_master;") # Test the key
-                except sqlite.DatabaseError as e:
-                    logger.error(f"❌ Database decryption failed for {os.path.basename(target_path)}: {e}")
-                    logger.warning("🔑 Possible SRO_MASTER_KEY mismatch detected! Database might be encrypted with a different key.")
-                    # Handle the case where the database exists but cannot be decrypted.
-                    # You might want to add a mechanism to reset the database here.
-                    raise  # Re-raise the exception to prevent further operations
+        if is_new_db:
+            logger.info(f"🏗️ Initializing NEW Master DB: {os.path.basename(self.master_path)}")
+            # รวม Schema ทั้งหมดเข้าด้วยกัน
+            all_queries = CoreSchema.get_master_queries() + \
+                          CoreSchema.get_user_queries() + \
+                          ResearchSchema.get_queries() + \
+                          FullResearchSchema.get_queries()
 
-            if is_new_db:
-                logger.info(f"🏗️ Initializing NEW Master DB: {os.path.basename(self.master_path)}")
-                all_queries = []
-                all_queries = CoreSchema.get_master_queries() + CoreSchema.get_user_queries()
-
-                if all_queries:
-                    for query in all_queries:
-                        cursor.execute(query.strip())
-                    conn.commit()
-                    logger.info(f"  -> Schema creation complete with {len(all_queries)} queries.")
-                    
-            # The following lines are not needed anymore
-            #if is_user_request and os.path.exists(self.master_path):
-            
-            yield conn
-        except Exception as e:
-            logger.error(f"❌ DB Access Error ({os.path.basename(target_path)}): {e}", exc_info=True)
-            raise
-        finally:
-            if conn:
-                conn.close()
-
-    def _ensure_master_exists(self):
-        if not os.path.exists(self.master_path):
-            logger.info("Master DB not found, creating...")
-            with self.get_connection(): # Will use master queries by default
-                pass
-            logger.info("Master DB created successfully.")
+            for query in all_queries:
+                if query.strip():
+                    cursor.execute(query.strip())
+            conn.commit()
+            logger.info(f" -> Schema creation complete.")
+                
+        yield conn
+    except Exception as e:
+        # หากเกิดปัญหาเรื่อง Key ให้แจ้งเตือนชัดเจน
+        if "is not a database" in str(e):
+             logger.error("❌ Key Mismatch! Please check SRO_MASTER_KEY or delete master_vault.db to reset.")
+        raise
+    finally:
+        if conn:
+            conn.close()
 
 db_manager = DBConnection()
