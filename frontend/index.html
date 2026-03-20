@@ -204,15 +204,16 @@
                     <p class="text-muted text-lg">เลือกพื้นที่ทำงานที่คุณต้องการทำการวิเคราะห์ข้อมูลเชิงลึกในวันนี้</p>
                 </div>
                 <div class="flex items-center space-x-4">
+                    <button onclick="openModal('modal-new-project')" class="bg-brand-indigo text-white rounded-2xl py-3 px-6 font-black uppercase tracking-widest shadow-lg shadow-indigo-500/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center">
+                        <i data-feather="plus-circle" class="w-4 h-4 mr-2"></i>
+                        <span>สร้างโปรเจกต์ใหม่</span>
+                    </button>
                     <button onclick="logout()"
                         class="flex items-center space-x-2 px-6 py-3 border border-red-200 text-red-600 font-bold rounded-2xl hover:bg-red-50 transition-all">
                         <i data-feather="log-out" class="w-4 h-4"></i>
                         <span>ออกจากระบบ</span>
                     </button>
-                    <button onclick="openModal('modal-new-project')" class="bg-brand-indigo text-white rounded-2xl py-3 px-6 font-black uppercase tracking-widest shadow-lg shadow-indigo-500/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center">
-                        <i data-feather="plus-circle" class="w-4 h-4 mr-2"></i>
-                        <span>สร้างโปรเจกต์ใหม่</span>
-                    </button>
+                    
                 </div>
             </div>
 
