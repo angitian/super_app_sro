@@ -32,7 +32,7 @@ async def main():
     try:
         # The engine_instance is a pre-created singleton. We just call its main method.
         await engine_instance.run_full_pipeline(
-            user_id=args.user_id,
+            user_id=1, # Hardcode user_id to 1
             project_id=args.project_id
         )
         logger.info("--- Pipeline finished successfully via main.py ---")
