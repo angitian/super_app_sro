@@ -81,18 +81,27 @@ class GovernanceRepository:
 
         try:
             with self._get_conn() as conn:
-                # 1. ดึงข้อมูลโปรเจคทั้งหมด
+                # 1. ดึงข้อมูลโปรเจกต์ตามปกติ
                 projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
 
-                # หากไม่พบข้อมูลภายใต้ user_id = 1 ให้ลองตรวจสอบภายใต้ user_id = 0 (fallback)
+                # 💡 จุดแก้ไข: ถ้าหาไม่เจอ ให้ย้ายทั้งยูนิต (Project + Sources)
                 if not projects and user_id == 1:
-                    update_query = "UPDATE core_projects SET user_id = 1 WHERE user_id = 0"
-                    conn.execute(update_query)
-                    conn.commit()
-                    logger.info("✅ Successfully re-mapped projects from user 0 to user 1")
+                    logger.info("⚠️ ไม่พบข้อมูลสำหรับ User 1 กำลังตรวจสอบข้อมูลหลงเหลือใน User 0...")
                     
-                    # ลองดึงข้อมูลโปรเจกต์อีกครั้ง
-                    projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
+                    # ตรวจสอบก่อนว่าใน User 0 มีของจริงไหม
+                    check_zero = conn.execute("SELECT COUNT(*) FROM core_projects WHERE user_id = 0").fetchone()[0]
+                    
+                    if check_zero > 0:
+                        # ✅ ย้ายโปรเจกต์
+                        conn.execute("UPDATE core_projects SET user_id = 1 WHERE user_id = 0")
+                        # ✅ ย้ายไฟล์ (Sources) - สำคัญมาก! ถ้าไม่ย้ายตรงนี้ Sidebar จะว่างเปล่า
+                        conn.execute("UPDATE sources SET user_id = 1 WHERE user_id = 0")
+                        
+                        conn.commit()
+                        logger.info(f"✅ Re-mapped {check_zero} projects and related sources to User 1")
+                        
+                        # ดึงข้อมูลใหม่อีกครั้งหลัง Update
+                        projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
 
                 # 2. ดึงข้อมูล sources ทั้งหมด (ใน user database นั้น)
                 # เราสามารถปรับปรุงให้ดีขึ้นได้โดยการ query เฉพาะ project_id ที่มีอยู่
