@@ -4,10 +4,10 @@
  */
 
 // Core modules
-import { state } from '/src/core/state.js';
-import { initProjects } from '/src/core/projects.js';
-import { handleLogin } from '/src/core/auth.js';
-import { switchView } from '/src/core/router.js';
+import { state } from '../../src/core/state.js';
+import { initProjects } from '../../src/core/projects.js';
+import { handleLogin } from '../../src/core/auth.js';
+import { switchView } from '../../src/core/router.js';
 
 // Import Research plugin modules (but don't initialize them here)
 import { checkEngineStatus } from './plugins/research/dashboard.js';
