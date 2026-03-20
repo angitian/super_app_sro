@@ -82,12 +82,27 @@ export async function loadPapers() {
             const filesHTML = projSources.length === 0 ?
                 `<tr><td colspan="5" class="px-8 py-10 text-center text-slate-400 font-bold text-sm">ไม่มีไฟล์เอกสารในโปรเจกต์นี้</td></tr>` :
                 projSources.map(paper => {
+                    console.log("Data received for paper:", paper);
                     const meta = paper.metadata?.ai_metadata || {};
-                    const displayTitle = meta.title || paper.filename;
-                    const authors = Array.isArray(meta.authors) ? meta.authors.join(', ') : (meta.authors || '');
-                    const year = meta.publication_year || '';
-                    const abstract = meta.abstract || meta.key_findings_summary || '-';
-                    const pct = paper.total_chunks > 0 ? Math.min(100, Math.round((paper.processed_chunks / paper.total_chunks) * 100)) : (paper.status === 'completed' ? 100 : 0);
+                    const displayTitle = paper.ai_title || paper.filename;
+
+                    let authors = '-';
+                    // The 'authors' from the DB is a JSON string, e.g., '["Author A", "Author B"]'
+                    if (paper.ai_authors) {
+                        try {
+                            // We need to parse the JSON string first
+                            const authorList = JSON.parse(paper.ai_authors);
+                            if (Array.isArray(authorList) && authorList.length > 0) {
+                                authors = authorList.join(', ');
+                            }
+                        } catch (e) {
+                            // If it's not a valid JSON string, display it as is
+                            authors = paper.ai_authors;
+                        }
+                    }
+                    const year = paper.ai_year || '';
+                    const abstract = paper.ai_summary || '-';
+                    const pct = paper.total_chunks > 0 ? Math.round((paper.processed_chunks / paper.total_chunks) * 100) : (paper.status === 'completed' ? 100 : 0);
                     const isComplete = paper.status === 'completed';
 
                     return `
