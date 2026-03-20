@@ -77,7 +77,7 @@ body {
 }
 
 /* ===== UTILITY CLASSES ===== */
-.hide {
+.hidden {
     display: none !important;
 }
 

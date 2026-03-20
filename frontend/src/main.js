@@ -78,5 +78,52 @@ window.logout = () => {
     window.location.href = '/';
 }
 
+// Function to switch between pages
+function switchPage(pageId) {
+    const pages = ['page-overview', 'page-vault', 'page-chat'];
+    pages.forEach(id => {
+        const page = document.getElementById(id);
+        if (page) {
+            page.classList.add('hidden');
+        }
+    });
+
+    const selectedPage = document.getElementById(pageId);
+    if (selectedPage) {
+        selectedPage.classList.remove('hidden');
+    }
+
+    // Update active state on menu buttons (example IDs: nav-overview, nav-vault, nav-chat)
+    const navButtons = ['nav-overview', 'nav-vault', 'nav-chat'];
+    navButtons.forEach(id => {
+        const button = document.getElementById(id);
+        if (button) {
+            button.classList.remove('active'); // Remove 'active' class from all buttons
+        }
+    });
+
+    const selectedButton = document.getElementById(`nav-${pageId.split('-')[1]}`); // Extract page name from ID
+    if (selectedButton) {
+        selectedButton.classList.add('active'); // Add 'active' class to the selected button
+    }
+}
+
+// Attach event listeners to menu buttons
+document.addEventListener('DOMContentLoaded', () => {
+    const overviewButton = document.getElementById('nav-overview');
+    const vaultButton = document.getElementById('nav-vault');
+    const chatButton = document.getElementById('nav-chat');
+
+    if (overviewButton) {
+        overviewButton.addEventListener('click', () => switchPage('page-overview'));
+    }
+    if (vaultButton) {
+        vaultButton.addEventListener('click', () => switchPage('page-vault'));
+    }
+    if (chatButton) {
+        chatButton.addEventListener('click', () => switchPage('page-chat'));
+    }
+});
+
 // Execute bootstrap
 bootstrap();
