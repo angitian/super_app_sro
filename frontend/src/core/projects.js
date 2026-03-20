@@ -120,16 +120,17 @@ export function changeProject(pid) {
     const selectedProject = allProjectsData.find(p => p.id === selectedProjectId);
 
     if (selectedProject) {
-        state.currentProject = selectedProject; // <--- เก็บข้อมูลโปรเจคทั้งหมด (รวม sources) ลง state
+        state.currentProject = selectedProject;
+        state.selectedProjectId = selectedProjectId; // Store selected project ID
         console.log(`[Projects] Switched to Project:`, state.currentProject);
     } else {
         console.error(`[Projects] Could not find project data for ID: ${selectedProjectId}`);
-        // อาจจะต้องเคลียร์ state หรือแสดง error
         state.currentProject = null;
+        state.selectedProjectId = null;
     }
 
-    state.selectedProjects = [selectedProjectId]; // ยังคงเก็บไว้เพื่อความเข้ากันได้
-    state.selectedSources = []; // เคลียร์ sources ที่เคยเลือกไว้
+    state.selectedProjects = [selectedProjectId];
+    state.selectedSources = [];
 
     // Dispatch event เพื่อบอกส่วนอื่นๆ ของแอปว่าโปรเจคได้เปลี่ยนไปแล้ว
     document.dispatchEvent(new CustomEvent('projectSelected'));

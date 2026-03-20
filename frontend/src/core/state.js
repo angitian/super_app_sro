@@ -7,6 +7,7 @@
 export const state = {
     currentUser: null,
     selectedProjects: [], // Array of selected Project IDs
-    selectedSources: []   // Array of selected Source IDs for fine-grained context
+    selectedSources: [],   // Array of selected Source IDs for fine-grained context
+    selectedProjectId: null // Currently selected project ID
 };
 
