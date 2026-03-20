@@ -324,17 +324,17 @@ class CoreSchema:
         """คืนค่าชุดคำสั่งสร้างตารางพร้อม Index (สำหรับ User DB)"""
         user_tables = [
             # Infrastructure
-            cls.CREATE_PROJECTS_TABLE, 
+            cls.CREATE_PROJECTS_TABLE,
             cls.CREATE_PERMISSIONS_TABLE,
             
             # Content Layer
-            cls.CREATE_SOURCES_TABLE, 
-            cls.CREATE_RES_CHUNKS_TABLE, 
-            cls.CREATE_CHUNK_EMBEDDINGS_TABLE, 
+            cls.CREATE_SOURCES_TABLE,
+            cls.CREATE_RES_CHUNKS_TABLE,
+            cls.CREATE_CHUNK_EMBEDDINGS_TABLE,
             
             # Knowledge & AI Layer
-            cls.CREATE_ENTITIES_TABLE, 
-            cls.CREATE_ENTITY_ALIASES_TABLE, 
+            cls.CREATE_ENTITIES_TABLE,
+            cls.CREATE_ENTITY_ALIASES_TABLE,
             cls.CREATE_ENTITY_EMBEDDINGS_TABLE,
             cls.CREATE_KNOWLEDGE_GRAPH_TABLE,
             cls.CREATE_DEBATE_LOGS_TABLE,
@@ -344,7 +344,7 @@ class CoreSchema:
             cls.CREATE_CHAT_THREADS_TABLE,
             cls.CREATE_CHAT_MESSAGES_TABLE,
             cls.CREATE_CHAT_SUMMARIES_TABLE
-        ] # <--- ย้ายมาปิดตรงนี้
+        ]  # <--- ย้ายมาปิดตรงนี้
         
         # ปรับการเยื้องให้ตรงกัน
         return user_tables + cls.CREATE_INDEX_STRATEGY
