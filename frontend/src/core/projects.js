@@ -1,15 +1,5 @@
 /**
  * core/projects.js
- * Project grid and creation logic
- */
-import { state } from './state.js';
-import { switchView, switchSubView } from './router.js';
-import { closeModal } from '../utils/ui.js';
-
-let allProjectsData = []; 
-/**
-/**
- * core/projects.js
  * Project and Sidebar Initialization
  */
 import { state } from './state.js';
