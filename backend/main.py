@@ -30,6 +30,7 @@ async def main():
     logger.info(f"Targeting User ID: {args.user_id}, Project ID: {args.project_id}")
 
     try:
+        logger.info("Starting the SRO engine pipeline...")
         # The engine_instance is a pre-created singleton. We just call its main method.
         await engine_instance.run_full_pipeline(
             user_id=1, # Hardcode user_id to 1
