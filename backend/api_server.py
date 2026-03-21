@@ -21,6 +21,35 @@ from backend.api.chat import router as chat_router
 from backend.api.upload import router as upload_router
 from backend.api.process import router as process_router
 from backend.api.projects import router as projects_router
+from backend.core.database.connection import DBConnection
+from backend.core.domain.models import UserModel
+from passlib.context import CryptContext
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+def create_admin_user_if_not_exists():
+    """สร้าง User admin อัตโนมัติถ้ายังไม่มีในระบบ"""
+    db = DBConnection()
+    try:
+        with db.get_connection() as conn:
+            cursor = conn.cursor()
+            # ตรวจสอบว่ามี User admin อยู่หรือไม่
+            cursor.execute("SELECT id FROM users WHERE username = 'admin'")
+            admin_user = cursor.fetchone()
+
+            if not admin_user:
+                # สร้าง User admin
+                hashed_password = pwd_context.hash("admin123")  # รหัสผ่านเริ่มต้น
+                cursor.execute(
+                    "INSERT INTO users (username, hashed_password, full_name, role, status) VALUES (?, ?, ?, ?, ?)",
+                    ('admin', hashed_password, 'Administrator', 'admin', 'active')
+                )
+                conn.commit()
+                logger.info("✅ สร้าง User admin สำเร็จ")
+            else:
+                logger.info("User admin มีอยู่แล้ว")
+    except Exception as e:
+        logger.error(f"❌ เกิดข้อผิดพลาดในการสร้าง User admin: {e}")
 
 # --- Initialize the FastAPI Application ---
 # This is the core application object.
@@ -50,6 +79,10 @@ app.include_router(upload_router)
 app.include_router(process_router)
 app.include_router(projects_router)
 print("All API routers included successfully.")
+
+# --- Create Admin User ---
+# สร้าง User admin อัตโนมัติเมื่อ Server เริ่มทำงาน (ถ้ายังไม่มี)
+create_admin_user_if_not_exists()
 
 
 # --- Legacy Dashboard Logic ---

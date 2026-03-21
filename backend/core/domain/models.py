@@ -2,6 +2,18 @@ from pydantic import BaseModel, Field, validator
 from typing import Optional, List, Dict, Any
 from datetime import datetime
 
+# --- 🔑 0. Authentication Models ---
+
+class UserModel(BaseModel):
+    id: Optional[int] = None
+    username: str
+    hashed_password: str
+    full_name: Optional[str] = None
+    role: str = "defaultuser"
+    status: str = "active"
+
+# --- 🏢 1. Infrastructure Models ---
+
 # --- 🏢 1. Infrastructure Models ---
 
 class TierModel(BaseModel):
@@ -26,6 +38,14 @@ class UserModel(BaseModel):
     status: str = "active"
 
 # --- 🛡️ 2. Context & Security Models ---
+
+class ProjectModel(BaseModel):
+    id: Optional[int] = None
+    user_id: Optional[int] = None # ForeignKey ชี้ไปที่ User.id (nullable=True)
+    project_name: str
+    description: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.now)
+    status: str = "active"
 
 class ProjectContext(BaseModel):
     """
