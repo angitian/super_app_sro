@@ -9,15 +9,15 @@ from passlib.context import CryptContext
 
 # --- Correct Relative Imports ---
 # ใช้จุด (.) เพื่ออ้างอิงไฟล์ใน Package เดียวกัน ป้องกัน ModuleNotFoundError
-from database import engine
-from models import Base
-from api.auth import router as auth_router
-from api.sources import router as source_router
-from api.chat import router as chat_router
-from api.upload import router as upload_router
-from api.process import router as process_router
-from api.projects import router as projects_router
-from core.database.connection import DBConnection
+from backend.database import engine
+from backend.models import Base
+from backend.api.auth import router as auth_router
+from backend.api.sources import router as source_router
+from backend.api.chat import router as chat_router
+from backend.api.upload import router as upload_router
+from backend.api.process import router as process_router
+from backend.api.projects import router as projects_router
+from backend.core.database.connection import DBConnection
 
 # --- Configuration & Logging ---
 load_dotenv()
