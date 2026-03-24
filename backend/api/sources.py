@@ -4,7 +4,7 @@ from typing import List, Optional, Dict
 import logging
 from backend.core.database.connection import db_manager
 
-router = APIRouter(prefix="/api/sources", tags=["Sources"])
+router = APIRouter(prefix="/sources", tags=["Sources"])
 logger = logging.getLogger("SourceAPI")
 
 @router.get("")
@@ -17,16 +17,24 @@ async def list_sources(project_id: List[int] = Query(default=[]), user_id: int =
         with db_manager.get_connection(user_id=user_id) as conn:
             placeholders = ",".join("?" * len(project_id))
             query = f"""
-                SELECT 
-                    s.id, s.project_id, s.filename, s.status, s.total_chunks, 
-                    CASE WHEN s.processed_chunks > s.total_chunks THEN s.total_chunks ELSE s.processed_chunks END as processed_chunks,
-                    s.created_at, s.metadata_json,
-                    (SELECT COUNT(*) FROM knowledge_graph kg WHERE kg.source_id = s.id) as sro_count,
-                    p.project_name
-                FROM sources s
-                LEFT JOIN core_projects p ON s.project_id = p.id
-                WHERE s.project_id IN ({placeholders})
-                ORDER BY s.id DESC
+            SELECT 
+                s.id, s.project_id, s.filename, s.status, s.total_chunks,
+                s.processed_chunks, s.created_at, s.category,
+                p.project_name,
+                rp.title as ai_title,          -- Get title from res_papers
+                rp.authors as ai_authors, -- Get authors from res_papers
+                rp.publication_year as ai_year,
+                rp.abstract as ai_summary      -- Get abstract from res_papers
+            FROM 
+                sources s
+            LEFT JOIN 
+                core_projects p ON s.project_id = p.id
+            LEFT JOIN 
+                res_papers rp ON s.id = rp.source_id   -- The crucial join
+            WHERE 
+                s.project_id IN ({placeholders})
+            ORDER BY 
+                s.id DESC
             """
             sources = conn.execute(query, tuple(project_id)).fetchall()
             # Parse metadata_json for each source

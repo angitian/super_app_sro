@@ -24,7 +24,23 @@ from backend.core.database.connection import DBConnection
 
 # --- Configuration & Logging ---
 load_dotenv()
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+
+# Configure root logger to capture all log messages
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.StreamHandler(),  # Console output
+    ]
+)
+
+# Set specific logger levels
+logging.getLogger("ResearchPlugin").setLevel(logging.INFO)
+logging.getLogger("ResearchRepository").setLevel(logging.INFO)
+logging.getLogger("ResearchExtractor").setLevel(logging.INFO)
+logging.getLogger("SROEngine").setLevel(logging.INFO)
+logging.getLogger("PluginManager").setLevel(logging.INFO)
+
 logger = logging.getLogger("SRO_WebApp")
 
 # --- Password Hashing with SHA-256 + Salt ---

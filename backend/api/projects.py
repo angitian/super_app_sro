@@ -1,10 +1,19 @@
 from fastapi import APIRouter, HTTPException, Query, Body
+from pydantic import BaseModel, Field
 import logging
 from backend.core.database.connection import db_manager
 from backend.core.database.repository import GovernanceRepository
 
-router = APIRouter(prefix="/api/projects", tags=["Projects"])
+router = APIRouter(prefix="/projects", tags=["Projects"])
 logger = logging.getLogger("ProjectsAPI")
+
+
+class CreateProjectBody(BaseModel):
+    """JSON body from frontend (flat keys, same as previous Body(embed=True))."""
+
+    project_name: str = Field(..., min_length=1)
+    objective: str = ""
+    user_id: int
 
 @router.get("")
 async def list_projects(user_id: int = Query(..., description="The user ID to fetch projects for")):
@@ -56,12 +65,21 @@ async def get_project_tree(user_id: int = Query(..., description="The user ID fo
         logger.error(f"Error getting project tree: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/")
-async def create_project(project_name: str = Body(..., embed=True), objective: str = Body("", embed=True), user_id: int = Body(..., embed=True)):
-    """Creates a new project for a user."""
+@router.post("")
+@router.post("/", include_in_schema=False)
+async def create_project(payload: CreateProjectBody):
+    """Creates a new project for a user.
+
+    Both ``POST /api/projects`` and ``POST /api/projects/`` are registered so
+    requests never fall through to ``StaticFiles`` (which returns 405 for POST).
+    """
     try:
-        gov = GovernanceRepository(db_manager, user_id=user_id)
-        project_id = await gov.create_project(user_id, project_name, objective)
+        gov = GovernanceRepository(db_manager, user_id=payload.user_id)
+        project_id = await gov.create_project(
+            payload.user_id, payload.project_name, payload.objective
+        )
+        if project_id is None:
+            raise HTTPException(status_code=500, detail="Failed to create project due to database error.")
         return {"status": "success", "data": {"id": project_id}}
     except Exception as e:
         logger.error(f"Error creating project: {e}")
@@ -87,4 +105,28 @@ async def update_project(project_id: int, user_id: int = Query(..., description=
         raise
     except Exception as e:
         logger.error(f"Error updating project: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+@router.delete("/{project_id}")
+async def delete_project(project_id: int, user_id: int = Query(...)):
+    """Deletes a project and its associated data."""
+    try:
+        gov = GovernanceRepository(db_manager, user_id=user_id)
+        # We need to implement delete_project in GovernanceRepository or do it here
+        with db_manager.get_connection(user_id=user_id) as conn:
+            # Check if project exists and belongs to user
+            project = conn.execute("SELECT id FROM core_projects WHERE id = ? AND user_id = ?", (project_id, user_id)).fetchone()
+            if not project:
+                raise HTTPException(status_code=404, detail="Project not found or unauthorized")
+            
+            # Delete related data (cascading manually if no FK cascade)
+            conn.execute("DELETE FROM core_permissions WHERE project_id = ?", (project_id,))
+            conn.execute("DELETE FROM sources WHERE project_id = ?", (project_id,))
+            conn.execute("DELETE FROM core_projects WHERE id = ?", (project_id,))
+            conn.commit()
+            
+            return {"status": "success", "message": "Project deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error deleting project: {e}")
         raise HTTPException(status_code=500, detail=str(e))

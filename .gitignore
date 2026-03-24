@@ -52,3 +52,14 @@ node_modules/
 .npm/
 *.html
 tools/
+.aider*
+
+check*.py
+*.xml
+*test*.py
+*setup*.py
+data_auditor.py
+bundle*.py
+check_db.py
+debug*.py
+*.gif

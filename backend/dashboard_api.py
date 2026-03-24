@@ -50,7 +50,7 @@ def get_dashboard_metrics(project_id: List[int] = Query(default=[]), user_id: in
             
             # 1. ข้อมูล Sources
             cursor.execute(f"SELECT COUNT(*) as count, status FROM sources WHERE project_id IN ({placeholders}) GROUP BY status", params)
-            sources_data = cursor.fetchall()
+            sources_data = [{"count": row[0], "status": row[1]} for row in cursor.fetchall()]
             
             # 2. ข้อมูล Entities
             # Entities linked to selected projects. This assumes standard knowledge graph join or entity project_id mapping.
@@ -62,7 +62,7 @@ def get_dashboard_metrics(project_id: List[int] = Query(default=[]), user_id: in
                 WHERE kg.project_id IN ({placeholders})
                 GROUP BY e.category
             """, params)
-            entities_data = cursor.fetchall()
+            entities_data = [{"count": row[0], "category": row[1]} for row in cursor.fetchall()]
             
             # 3. ข้อมูล Knowledge Graph (Relations)
             cursor.execute(f"""
@@ -72,7 +72,7 @@ def get_dashboard_metrics(project_id: List[int] = Query(default=[]), user_id: in
                 GROUP BY relation 
                 ORDER BY count DESC LIMIT 10
             """, params)
-            relations_data = cursor.fetchall()
+            relations_data = [{"count": row[0], "relation": row[1]} for row in cursor.fetchall()]
             
             # 4. Total Chunks Processed
             cursor.execute(f"""
@@ -83,6 +83,10 @@ def get_dashboard_metrics(project_id: List[int] = Query(default=[]), user_id: in
                 WHERE project_id IN ({placeholders})
             """, params)
             chunks_data = cursor.fetchone()
+            chunks_progress = {
+                "total": chunks_data[0] or 0,
+                "processed": chunks_data[1] or 0
+            }
             
             # 5. Pipeline Sources Details
             cursor.execute(f"""
@@ -101,7 +105,16 @@ def get_dashboard_metrics(project_id: List[int] = Query(default=[]), user_id: in
                     id DESC
                 LIMIT 10
             """, params)
-            pipeline_sources = cursor.fetchall()
+            pipeline_sources = [
+                {
+                    "id": row[0],
+                    "filename": row[1],
+                    "status": row[2],
+                    "total_chunks": row[3],
+                    "processed_chunks": row[4]
+                }
+                for row in cursor.fetchall()
+            ]
 
         return {
             "status": "success",
@@ -109,7 +122,7 @@ def get_dashboard_metrics(project_id: List[int] = Query(default=[]), user_id: in
                 "sources_by_status": sources_data,
                 "entities_by_category": entities_data,
                 "top_relations": relations_data,
-                "chunks_progress": chunks_data if chunks_data and chunks_data['total'] is not None else {"total": 0, "processed": 0},
+                "chunks_progress": chunks_progress,
                 "pipeline_sources": pipeline_sources
             }
         }

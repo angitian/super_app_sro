@@ -9,8 +9,9 @@ class ClusteringMapper:
         self.repo = repo
         self.ai_service = ai_service
 
-    async def map_related_insights(self, project_id: int):
-        """🚀 [Phase 3.3] วิเคราะห์กลุ่มก้อนความรู้และสร้าง Topic สรุป"""
+    async def map_clusters_for_project(self, pipeline_ctx: Any):
+        """🚀 [Phase 4.5] วิเคราะห์กลุ่มก้อนความรู้และสร้าง Topic สรุป"""
+        project_id = pipeline_ctx.project_id # ดึงค่าจาก Object ที่ส่งมา
         logger.info(f"📦 [Clustering] เริ่มวิเคราะห์ความสัมพันธ์เชิงหัวข้อสำหรับ Project: {project_id}")
         
         # 1. 🔗 ดึงข้อมูลจากท่อ Knowledge

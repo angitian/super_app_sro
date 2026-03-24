@@ -36,10 +36,13 @@ class CoreSchema:
         id INTEGER PRIMARY KEY AUTOINCREMENT, 
         org_id INTEGER, 
         username TEXT UNIQUE NOT NULL, 
+        full_name TEXT, 
         email TEXT UNIQUE, 
+        password_hash TEXT,
         role TEXT DEFAULT 'researcher', 
         status TEXT DEFAULT 'active', 
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP, 
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (org_id) REFERENCES core_organizations(id)
     );"""
 

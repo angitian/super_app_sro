@@ -33,7 +33,9 @@ class EntityEmbedder:
         except:
             return {"features": {"enable_database": True}}
 
-    async def process_pending_entities(self, project_id: int):
+    async def generate_embeddings_for_project(self, context: Any):
+        # ดึงค่า project_id จาก context (SimpleNamespace) ที่ส่งมาจาก Engine
+        project_id = context.project_id
         """
         [The Vector Loop] 
         กวาด Entity ที่ยังไม่มี Embedding มาทำเป็น Batch

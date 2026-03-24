@@ -63,6 +63,17 @@ class SourceStorage:
             logger.error(f"❌ Error fetching pending sources for project_id {project_id}: {e}", exc_info=True)
             return []
 
+    async def get_all_sources(self, project_id: int) -> List[Dict]:
+        """ดึงไฟล์ทั้งหมดในโปรเจกต์ ไม่ว่าจะสถานะใดก็ตาม เพื่อโชว์ใน Sidebar"""
+        query = "SELECT * FROM sources WHERE project_id = ? ORDER BY id DESC"
+        try:
+            with self._get_conn() as conn:
+                rows = conn.execute(query, (project_id,)).fetchall()
+                return [dict(row) for row in rows]
+        except Exception as e:
+            logger.error(f"❌ Error fetching all sources for project_id {project_id}: {e}")
+            return []
+        
     async def find_source_by_hash(self, project_id: int, file_hash: str) -> Optional[Dict]:
         query = "SELECT * FROM sources WHERE project_id = ? AND file_hash = ?"
         with self._get_conn() as conn:
@@ -78,3 +89,13 @@ class SourceStorage:
                 conn.commit()
         except Exception as e:
             logger.error(f"❌ Error updating source status for source_id {source_id}: {e}")
+
+    async def get_failed_chunks_count(self, project_id: int) -> int:
+        """นับจำนวน Chunk ที่พัง เพื่อโชว์แจ้งเตือนใน Dashboard"""
+        query = """
+            SELECT COUNT(*) FROM res_chunks rc
+            JOIN sources s ON rc.source_id = s.id
+            WHERE s.project_id = ? AND rc.status = 'failed'
+        """
+        with self._get_conn() as conn:
+            return conn.execute(query, (project_id,)).fetchone()[0]

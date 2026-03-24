@@ -2,6 +2,7 @@
 
 import re
 import logging
+from typing import Any
 
 logger = logging.getLogger("RiskClassifier")
 
@@ -13,11 +14,11 @@ class RiskClassifier:
         self.repo = repo
         self.ai_service = ai_service
 
-    async def analyze_project_reliability(self, project_id: int):
-        """
-        🚀 [Super-SRO Mode] ประเมินความเสี่ยงขนาน (Parallel Mode) พร้อมระบบบัฟเฟอร์
-        """
-        logger.info(f"⚖️ [Phase 3.3] เริ่มการประเมินความเสี่ยงขนานสำหรับ Project ID: {project_id}")
+    async def classify_risks_for_project(self, ctx_obj: Any):
+        # 2. ดึง project_id ออกมาจาก ctx_obj ที่ส่งมาจาก engine.py
+        project_id = ctx_obj.project_id
+        
+        logger.info(f"⚖️ [Phase 4.3] เริ่มการประเมินความเสี่ยงขนานสำหรับ Project ID: {project_id}")
         
         # 1. ดึง SRO ทั้งหมด
         sro_list = await self.repo.knowledge.get_causal_chain(project_id)

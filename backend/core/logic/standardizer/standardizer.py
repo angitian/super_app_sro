@@ -26,8 +26,8 @@ class EntityStandardizer:
         self.settings = self._load_settings(config_path)
         
         # ดึงค่าผ่าน settings แทนการ Hard-code
-        self.threshold = self.settings.get('threshold', 0.85)
-        self.batch_size = self.settings.get('batch_size', 50)
+        self.threshold = self.settings.get('threshold', 0.70)
+        self.batch_size = self.settings.get('batch_size', 100)
         self.refactoring_mode = self.settings.get('refactoring_mode', False)
 
         if self.refactoring_mode:
@@ -44,7 +44,7 @@ class EntityStandardizer:
             logger.error(f"⚠️ ไม่สามารถโหลด Config ได้ (ใช้ค่า Default): {e}")
         return {}
 
-    async def standardize_project_entities(self, context: Any):
+    async def standardize_entities_for_project(self, context: Any):
         """Phase 2: จัดระเบียบ Entity พร้อมระบบตรวจสอบความถูกต้อง (Validation Layer)"""
         logger.info(f"🧹 [Standardization] เริ่มวิเคราะห์ความซ้ำซ้อน Project ID: {context.project_id}")
         

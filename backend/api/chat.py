@@ -6,7 +6,7 @@ from backend.core.database.connection import db_manager
 # Assuming we have an AI Service for RAG - we'll import or mock for now
 # from backend.core.ai.service.chat import ChatService 
 
-router = APIRouter(prefix="/api/chat", tags=["Chat"])
+router = APIRouter(prefix="/chat", tags=["Chat"])
 logger = logging.getLogger("ChatAPI")
 
 class ChatQuery(BaseModel):

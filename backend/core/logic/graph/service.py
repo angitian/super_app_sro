@@ -16,10 +16,11 @@ class GraphService:
         self.repo = repo
         self.ai_service = ai_service
 
-    async def identify_upstream_downstream(self, project_id: int):
+    async def build_graph_for_project(self, pipeline_ctx: Any):
         """
-        🚀 [Phase 3.4] วิเคราะห์ Causal Flow และบันทึกบทบาท/หลักฐานลง DB จริง
+        🚀 [Phase 4.4] วิเคราะห์ Causal Flow และบันทึกบทบาท/หลักฐานลง DB จริง
         """
+        project_id = pipeline_ctx.project_id
         logger.info(f"🔗 [GraphService] เริ่มวิเคราะห์ Causal Flow สำหรับ Project: {project_id}")
         
         try:

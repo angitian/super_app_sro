@@ -1,7 +1,6 @@
-import sqlite3
 import json
 import logging
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Optional
 
 logger = logging.getLogger("GovernanceRepository")
 
@@ -70,36 +69,28 @@ class GovernanceRepository:
                 ))
                 conn.commit()
 
-                logger.info(f"📊 Usage Registered for User {user_id}")
+                logger.info(f" Usage Registered for User {user_id}")
         except Exception as e:
-            logger.error(f"❌ register_usage Error: {e}")
+            logger.error(f" register_usage Error: {e}")
 
     async def list_projects(self, user_id: int) -> List[Dict]:
-        """ดึงรายชื่อโปรเจกต์ทั้งหมด พร้อมไฟล์ sources ที่อยู่ข้างใน"""
+        """ดึงรายชื่อโปรเจกต์ทั้งหมด พร้อมจำนวนไฟล์ sources ที่อยู่ข้างใน"""
         projects_query = "SELECT id, project_name, objective, status, created_at FROM core_projects WHERE user_id = ? ORDER BY id DESC"
-        #sources_query = "SELECT id, project_id, filename FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"  # ดึงเฉพาะ field ที่จำเป็น
+        sources_count_query = "SELECT COUNT(*) as count FROM sources WHERE project_id = ?"
 
         try:
             with self._get_conn() as conn:
-                # 1. ลองดึงข้อมูลตาม user_id ที่ส่งมา (ปกติคือ 1)
+                # 1. ดึงข้อมูล projects
                 projects = [dict(row) for row in conn.execute(projects_query, (user_id,)).fetchall()]
 
-                # 2. เมื่อมี projects แล้วค่อยดึง sources มาใส่
-                project_ids = tuple(p['id'] for p in projects)
-                if not project_ids:
-                    return []
-
-                # ใช้ placeholder สำหรับ sources_query
-                sources_query_for_projects = f"SELECT id, project_id, filename, status FROM sources WHERE project_id IN ({','.join('?' for _ in project_ids)})"
-                sources = [dict(row) for row in conn.execute(sources_query_for_projects, project_ids).fetchall()]
-
-                # 3. จัดกลุ่มใส่ Project
-                for p in projects:
-                    p['sources'] = [s for s in sources if s['project_id'] == p['id']]
+                # 2. ดึงจำนวน sources สำหรับแต่ละ project
+                for project in projects:
+                    count_result = conn.execute(sources_count_query, (project['id'],)).fetchone()
+                    project['document_count'] = dict(count_result)['count'] if count_result else 0
 
                 return projects
         except Exception as e:
-            logger.error(f"❌ list_projects (with sources) Error: {e}")
+            logger.error(f" list_projects (with document count) Error: {e}")
             return []
 
     async def create_project(self, user_id: int, project_name: str, objective: str = "") -> Optional[int]:
@@ -116,7 +107,7 @@ class GovernanceRepository:
                 return cursor.lastrowid
         except Exception as e:
             logger.error(f"❌ create_project Error: {e}")
-            return None
+            raise
 
     async def update_project(self, user_id: int, project_id: int, project_name: str, objective: str = "") -> bool:
         """อัปเดตข้อมูลโปรเจกต์ที่มีอยู่"""
@@ -159,7 +150,7 @@ class GovernanceRepository:
                         if s.get('metadata_json'):
                             meta = json.loads(s['metadata_json']) if isinstance(s['metadata_json'], str) else s['metadata_json']
                             s['display_name'] = meta.get('ai_metadata', {}).get('title') or s['filename']
-                    except:
+                    except (json.JSONDecodeError, KeyError, TypeError):
                         s['display_name'] = s['filename']
 
                 # Grouping

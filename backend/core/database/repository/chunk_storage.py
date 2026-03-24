@@ -18,6 +18,26 @@ class ChunkStorage:
     def _get_conn(self):
         return self.db.get_connection(user_id=self.user_id)
 
+    async def get_chunks_for_source(self, source_id: int) -> List[Dict]:
+        """
+        Retrieves all chunks belonging to a specific source ID, ordered by their index.
+        This is a fundamental method used by plugins to get their raw materials.
+        """
+        query = "SELECT * FROM res_chunks WHERE source_id = ? ORDER BY chunk_index ASC;"
+        try:
+            # Since this is a simple read, we can define the execution in a sync function
+            # and run it in a separate thread to avoid blocking the async event loop.
+            def _fetch():
+                with self._get_conn() as conn:
+                    rows = conn.execute(query, (source_id,)).fetchall()
+                    # The row_factory set in DBManager will return dict-like rows
+                    return [dict(row) for row in rows]
+            
+            return await asyncio.to_thread(_fetch)
+        except Exception as e:
+            logger.error(f"❌ Error fetching chunks for source_id {source_id}: {e}", exc_info=True)
+            return []
+
     async def get_pending_chunks(self, project_id: int, include_stale: bool = True) -> List[Dict]:
         """
         ดึง Chunk ที่ค้างอยู่ (pending) หรือเคยล้มเหลว (failed) 

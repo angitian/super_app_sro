@@ -1,28 +1,61 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SRO Intelligence OS</title>
-    <meta name="description" content="SRO Intelligence Platform">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind & Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+        }
+        body { font-family: 'Inter', 'Sarabun', sans-serif; }
+        .font-outfit { font-family: 'Outfit', sans-serif; }
+        
+        /* Premium Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Resizable Panels Helper */
+        .resizer {
+            width: 4px;
+            cursor: col-resize;
+            background-color: transparent;
+            transition: background-color 0.2s;
+        }
+        .resizer:hover, .resizer.resizing {
+            background-color: var(--primary);
+        }
+    </style>
 </head>
-
-<body class="font-sans antialiased">
-    <div class="flex h-screen">
-        <aside id="sidebar" class="w-72 h-screen overflow-y-auto border-r bg-white">
-            <!-- Sidebar content -->
-        </aside>
-        <main id="workspace" class="flex-1 h-screen overflow-y-auto bg-gray-50">
-            <!-- Workspace content -->
-        </main>
-        <section id="intelligence-panel" class="w-80 h-screen overflow-y-auto border-l bg-white">
-            <!-- Intelligence panel content -->
-        </section>
+<body class="bg-slate-50 text-slate-900 h-screen overflow-hidden">
+    <div id="app" class="h-full flex flex-col">
+        <!-- Main Content Area -->
+        <main id="app-content" class="flex-1 overflow-hidden flex flex-col"></main>
     </div>
-    <script type="module" src="/src/core/main.js"></script>
-</body>
 
+    <!-- Scripts -->
+    <script type="module" src="./main.js"></script>
+    <script>
+        // Lucide Icons initialization helper
+        window.initIcons = () => lucide.createIcons();
+    </script>
+</body>
 </html>

@@ -1,8 +1,7 @@
 import logging
 import importlib
-import os
-from typing import Dict, Any, Optional
-from backend.core.database.repository import Repository
+from typing import Dict, Any
+from backend.core.database.repository import MasterRepository
 from backend.core.logic.storage.handler import StorageHandler
 
 logger = logging.getLogger("CentralDispatcher")
@@ -14,7 +13,7 @@ class Dispatcher:
     """
     def __init__(self, db_connection_pool):
         # ✅ สร้าง Repo และ StorageHandler ครั้งเดียว (Singleton Pattern)
-        self.repo = Repository(db_connection_pool)
+        self.repo = MasterRepository(db_connection_pool)
         self.storage = StorageHandler(self.repo)
         
         # Mapping Plugin ไปยัง Class จริง (รองรับการขยายตัวในอนาคต)
@@ -59,6 +58,14 @@ class Dispatcher:
             context["source_id"] = source_id
             payload["source_id"] = source_id
             
+            # ✅ เพิ่ม metadata_exists flag ให้ extractor ตรวจสอบ
+            with self.repo.db_manager.get_connection(user_id=context.get("user_id", 1)) as conn:
+                cursor = conn.cursor()
+                cursor.execute("SELECT metadata_json FROM sources WHERE id = ?", (source_id,))
+                result = cursor.fetchone()
+                metadata_exists = result and result[0] is not None and result[0] != ''
+                payload["metadata_exists"] = metadata_exists
+            
             # --- 🔌 3. Dynamic Plugin Execution ---
             processor = self._get_plugin_instance(plugin_key)
             if not processor:
@@ -79,13 +86,14 @@ class Dispatcher:
             logger.error(f"❌ Pipeline Failure [{plugin_key}]: {str(e)}")
             if 'source_id' in locals():
                 await self.repo.update_source_status(source_id, "failed", str(e))
-            return {"status": "error", "message": f"Execution failed: {str(e)}"}
+            return {"status": "error", "message": f"Execution failed: {str(e)}", "error_details": str(e)}
 
     def _get_plugin_instance(self, plugin_key: str):
         """Dynamic Import แบบปลอดภัย"""
         try:
             path = self.plugin_map.get(plugin_key)
-            if not path: return None
+            if not path:
+                return None
             
             module_path, class_name = path.rsplit(".", 1)
             module = importlib.import_module(module_path)

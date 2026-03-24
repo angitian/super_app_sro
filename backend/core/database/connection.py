@@ -60,15 +60,37 @@ class DBConnection:
                 conn.commit()
                 logger.info("✅ All tables created successfully.")
 
+    def _looks_like_plain_sqlite(self, path: str) -> bool:
+        """Best-effort check for SQLite magic header."""
+        if not os.path.exists(path):
+            return True
+        try:
+            with open(path, "rb") as f:
+                return f.read(16) == b"SQLite format 3\x00"
+        except Exception:
+            return False
+
     # แก้ไขฟังก์ชัน get_connection ใน connection.py
     
     @contextmanager
     def get_connection(self, user_id: Optional[int] = None):
-        """เชื่อมต่อกับ Master DB โดยใช้ Key เดียวกัน และเปิด WAL Mode อย่างถูกต้อง"""
+        """เชื่อมต่อกับ Master DB สำหรับทุก user_id และเปิด WAL Mode อย่างถูกต้อง"""
         conn = None
         target_path = self.master_path
+
+        # ✅ เพิ่ม log user_id สำหรับการตรวจสอบ
+        if user_id:
+            logger.debug(f"🔍 Opening Master DB for user_id={user_id} at %s", os.path.abspath(target_path))
+        else:
+            logger.debug("Opening Master DB (no user_id) at %s", os.path.abspath(target_path))
+        
         try:
             is_new_db = not os.path.exists(target_path)
+            if not HAS_CIPHER and not is_new_db and not self._looks_like_plain_sqlite(target_path):
+                raise RuntimeError(
+                    "Encrypted database detected but sqlcipher3 is unavailable. "
+                    "Run backend with the project venv (venv\\Scripts\\python.exe) or install sqlcipher3."
+                )
             
             # --- จุดที่ต้องแก้: เพิ่ม isolation_level=None เพื่อให้รัน PRAGMA WAL ได้ ---
             conn = sqlite.connect(target_path, timeout=120.0, isolation_level=None)

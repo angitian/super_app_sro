@@ -1,102 +1,83 @@
-import re
-import fitz  # ✅ ใช้ PyMuPDF (fitz)
+# backend/core/logic/utils/pdf_service.py
+
+import fitz  # PyMuPDF
 import logging
-import os
 import hashlib
-from typing import List, Dict, Any
+from typing import List, Optional
 
 logger = logging.getLogger("PDFService")
 
 class PDFService:
-    def __init__(self, max_chars: int = 1500, overlap: int = 300):
-        self.max_chars = max_chars
-        self.overlap = overlap
+    """
+    [V2 - Refactored]
+    A utility class focused *only* on interacting with PDF files.
+    All text splitting (chunking) logic has been moved to TextSplitter.
+    The large 'get_job_summary' method is now deprecated and its responsibilities
+    are handled by the main pipeline and plugins.
+    """
 
-    def read_pdf_text(self, file_path: str) -> str:
-        """สกัด Text ทั้งหมดจาก PDF โดยใช้ fitz"""
+    def read_full_text(self, file_path: str) -> str:
+        """
+        Extracts all text content from a PDF file using PyMuPDF (fitz).
+        This is the primary method plugins will use to get raw text.
+        It concatenates text from all pages with a separator.
+        """
         text = ""
         try:
             with fitz.open(file_path) as doc:
-                for page in doc:
-                    page_text = page.get_text("text") or ""
-                    text += page_text + "\n\n"
+                for page_num, page in enumerate(doc):
+                    # Using sort=True can help maintain reading order on complex layouts
+                    page_text = page.get_text("text", sort=True) or ""
+                    text += page_text + f"\n\n--- Page {page_num + 1} ---\n\n"
+            return text.strip()
         except Exception as e:
-            logger.error(f"❌ PDF Read Error (fitz): {e}")
-        return text
+            logger.error(f"❌ Failed to read full PDF text from '{file_path}': {e}", exc_info=True)
+            return ""
 
-    def chunk_text(self, text: str) -> List[str]:
-        """หั่นเนื้อหาเป็นก้อนเล็กลง เพื่อให้ AI สกัด P-Value ได้แม่นยำขึ้น"""
-        if not text: return []
-        
-        # ล้างช่องว่างส่วนเกิน
-        text = re.sub(r'\n{3,}', '\n\n', text)
-        paragraphs = text.split('\n\n')
-        
-        chunks = []
-        current_chunk = ""
-        
-        for para in paragraphs:
-            para = para.strip()
-            if not para: continue
-            
-            # ตรวจสอบขนาด: ถ้าใส่เพิ่มแล้วไม่เกิน max_chars ให้ใส่ต่อ
-            if len(current_chunk) + len(para) + 2 <= self.max_chars:
-                current_chunk += para + "\n\n"
-            else:
-                # บันทึก Chunk เดิม
-                if current_chunk:
-                    chunks.append(current_chunk.strip())
-                
-                # เริ่มต้น Chunk ใหม่ (อาจจะมีการทำ Overlap ได้ที่นี่หากต้องการความละเอียดสูง)
-                current_chunk = para + "\n\n"
-                
-        if current_chunk:
-            chunks.append(current_chunk.strip())
-            
-        return chunks
-
-    # ✅ เพิ่มฟังก์ชันนี้เพื่อรองรับการทำงานขนานใน v.5.9
-    def get_job_summary(self, file_path: str, project_id: int) -> Dict[str, Any]:
-        """สกัดข้อมูลพร้อมลดขนาดข้อความหน้าแรกเพื่อให้ระบบเสถียรขึ้น"""
-        raw_text = self.read_pdf_text(file_path)
-        chunks = self.chunk_text(raw_text)
-        
-        first_page_text = ""
+    def read_text_from_pages(self, file_path: str, page_numbers: List[int]) -> str:
+        """
+        Extracts text only from a specific list of page numbers.
+        This is highly useful for the DocumentClassifier's Tri-Point Scan.
+        """
+        text = ""
         try:
             with fitz.open(file_path) as doc:
-                if len(doc) > 0:
-                    # ✅ ลดลงเหลือ 1500 เพื่อให้ Classifier ประมวลผลได้รวดเร็ว
-                    first_page_text = doc[0].get_text("text")[:1500]
-                    first_page_text = " ".join(first_page_text.split())
+                for page_num in page_numbers:
+                    if 0 <= page_num < len(doc):
+                        text += doc[page_num].get_text("text", sort=True) + "\n"
+            return text.strip()
         except Exception as e:
-            logger.warning(f"⚠️ สกัดหน้าแรกเพื่อคัดแยกประเภทไม่ได้: {e}")
+            logger.error(f"❌ Failed to read specific pages from '{file_path}': {e}")
+            return ""
 
-        return {
-            "metadata": {
-                "project_id": project_id,
-                "file_name": os.path.basename(file_path),
-                "file_hash": self._generate_hash(file_path),
-                "doc_type": None
-            },
-            "payload": {
-                "chunks": chunks,
-                "total_chunks": len(chunks)
-            },
-            "first_page_text": first_page_text
-        }
+    def get_page_count(self, file_path: str) -> int:
+        """Quickly gets the total number of pages in a PDF."""
+        try:
+            with fitz.open(file_path) as doc:
+                return doc.page_count
+        except Exception as e:
+            logger.error(f"❌ Failed to get page count from '{file_path}': {e}")
+            return 0
 
-    def _generate_hash(self, file_path: str) -> str:
-        """สร้าง MD5 Hash เพื่อตรวจสอบความซ้ำซ้อนของไฟล์"""
-        hasher = hashlib.md5()
-        with open(file_path, "rb") as f:
-            hasher.update(f.read())
-        return hasher.hexdigest()
-    
-    def extract_full_text(self, file_path: str) -> str:
-        """ดึงข้อความทั้งหมดจาก PDF โดยใช้ fitz"""
-        import fitz
-        text = ""
-        with fitz.open(file_path) as doc:
-            for page in doc:
-                text += page.get_text()
-        return text
+    def convert_page_to_image(self, file_path: str, page_num: int, dpi: int = 200) -> Optional[bytes]:
+        """
+        Converts a single PDF page to a PNG image in memory.
+        This is used by the VisionProcessor for scanned documents.
+        """
+        try:
+            with fitz.open(file_path) as doc:
+                if 0 <= page_num < len(doc):
+                    page = doc[page_num]
+                    pix = page.get_pixmap(dpi=dpi)
+                    return pix.tobytes("png")
+                else:
+                    logger.warning(f"Page number {page_num} is out of bounds for '{file_path}'.")
+                    return None
+        except Exception as e:
+            logger.error(f"❌ Failed to convert page {page_num} to image from '{file_path}': {e}")
+            return None
+
+    # Note: _generate_hash is intentionally removed from here.
+    # The responsibility of creating a file hash belongs to the code
+    # that first "discovers" or "receives" the file, which is the FolderScanner.
+    # This keeps PDFService focused solely on reading PDF content.

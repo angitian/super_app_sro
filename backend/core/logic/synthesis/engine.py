@@ -18,8 +18,12 @@ class SynthesisEngine:
         self.ai = ai_service
         self.semaphore = asyncio.Semaphore(5)
 
-    async def analyze_project_intelligence(self, context: Any):
-        project_id = getattr(context, 'project_id', 1)
+    async def synthesize_for_project(self, pipeline_ctx: Any):
+        """
+        🧠 [Phase 5.1] เริ่มการสังเคราะห์ระดับสูง
+        """
+        # ดึงค่าจาก Object ที่ Engine ส่งมา
+        project_id = pipeline_ctx.project_id
         logger.info(f"🧠 [Synthesis] เริ่มการสังเคราะห์ระดับสูงสำหรับ Project ID: {project_id}")
 
         # 1. 🔗 ดึงข้อมูลพื้นฐาน (Causal Chain) และ ข้อมูลกลุ่ม (Clusters/Roles)

@@ -205,10 +205,11 @@ class KnowledgeRepository:
             SELECT 
                 kg.*, 
                 s.standard_name as subject_name, 
+                s.category as subject_category, -- ดึงประเภทตัวแปรต้น
                 o.standard_name as object_name,
+                o.category as object_category,  -- ดึงประเภทตัวแปรตาม
                 rec.sample_size,
-                rec.p_value,
-                rec.statistical_method 
+                rec.p_value
             FROM knowledge_graph kg
             JOIN core_entities s ON kg.subject_entity_id = s.id
             JOIN core_entities o ON kg.object_entity_id = o.id
