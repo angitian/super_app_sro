@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
@@ -8,9 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
     <!-- Tailwind & Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    
     <style>
         :root {
             --primary: #6366f1;
@@ -18,13 +20,13 @@
         }
         body { font-family: 'Inter', 'Sarabun', sans-serif; }
         .font-outfit { font-family: 'Outfit', sans-serif; }
-        
+
         /* Premium Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
-
+        
         /* Glassmorphism */
         .glass {
             background: rgba(255, 255, 255, 0.7);
@@ -44,18 +46,26 @@
             background-color: var(--primary);
         }
     </style>
+    
+    <!-- Interactive Citation System CSS -->
+    <link rel='stylesheet' href='assets/css/chat.css'>
 </head>
 <body class="bg-slate-50 text-slate-900 h-screen overflow-hidden">
+    <!-- Main App Container - This is what main.js expects -->
     <div id="app" class="h-full flex flex-col">
-        <!-- Main Content Area -->
+        <!-- App Content - Main.js will render pages here -->
         <main id="app-content" class="flex-1 overflow-hidden flex flex-col"></main>
     </div>
 
-    <!-- Scripts -->
+    <!-- Main Application JavaScript -->
     <script type="module" src="./main.js"></script>
+    
     <script>
         // Lucide Icons initialization helper
         window.initIcons = () => lucide.createIcons();
     </script>
+    
+    
 </body>
 </html>
+

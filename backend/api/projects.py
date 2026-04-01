@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 import logging
 from backend.core.database.connection import db_manager
 from backend.core.database.repository import GovernanceRepository
+from backend.shared_models.models import ProjectListResponse, ProjectTreeResponse, ProjectTree, ProjectData, SourceWithPaper
 
 router = APIRouter(prefix="/projects", tags=["Projects"])
 logger = logging.getLogger("ProjectsAPI")
@@ -16,7 +17,7 @@ class CreateProjectBody(BaseModel):
     user_id: int
 
 @router.get("")
-async def list_projects(user_id: int = Query(..., description="The user ID to fetch projects for")):
+async def list_projects(user_id: int = Query(..., description="The user ID to fetch projects for")) -> ProjectListResponse:
     try:
         # 1. สร้าง Repository และดึงข้อมูล
         gov = GovernanceRepository(db_manager, user_id=user_id)
@@ -29,8 +30,7 @@ async def list_projects(user_id: int = Query(..., description="The user ID to fe
                 with db_manager.get_connection() as conn:
                     conn.execute("UPDATE core_projects SET user_id = 1 WHERE user_id = 0")
                     conn.execute("UPDATE sources SET user_id = 1 WHERE user_id = 0")
-                    conn.execute("UPDATE res_entities SET user_id = 1 WHERE user_id = 0")
-                    conn.execute("UPDATE res_chunks SET user_id = 1 WHERE user_id = 0")
+                    # Note: res_chunks and res_entities don't have user_id column
                     conn.commit()
                 logger.info("✅ Successfully migrated data from user_id 0 to user_id 1")
                 projects = await gov.list_projects(user_id)  # Re-fetch projects
@@ -43,11 +43,34 @@ async def list_projects(user_id: int = Query(..., description="The user ID to fe
 
         logger.info(f"🚀 [API] Fetched {len(projects)} projects for user {user_id}")
 
-        # 3. ส่งข้อมูลกลับในรูปแบบที่ core/projects.js ต้องการ
-        return {
-            "status": "success",
-            "data": projects
-        }
+        # 3. Convert to Pydantic models for type safety
+        project_data = []
+        for project in projects:
+            # Calculate document count for this project
+            try:
+                with db_manager.get_connection(user_id=user_id) as conn:
+                    doc_count = conn.execute(
+                        "SELECT COUNT(*) as count FROM sources WHERE project_id = ?", 
+                        (project.get('id'),)
+                    ).fetchone()['count']
+            except Exception as e:
+                logger.warning(f"Failed to get document count for project {project.get('id')}: {e}")
+                doc_count = 0
+            
+            project_data.append(ProjectData(
+                id=project.get('id'),
+                user_id=project.get('user_id') or user_id,  # Use fallback user_id if None
+                org_id=project.get('org_id'),
+                project_name=project.get('project_name'),
+                objective=project.get('objective'),
+                settings_json=project.get('settings_json'),
+                status=project.get('status', 'active'),
+                created_at=project.get('created_at'),
+                document_count=doc_count  # Add calculated document count
+            ))
+
+        # 4. ส่งข้อมูลกลับในรูปแบบ Pydantic response model
+        return ProjectListResponse(status="success", data=project_data)
 
     except Exception as e:
         logger.error(f"❌ [API] Error listing projects: {e}")
@@ -55,12 +78,82 @@ async def list_projects(user_id: int = Query(..., description="The user ID to fe
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/tree")
-async def get_project_tree(user_id: int = Query(..., description="The user ID for the project tree")):
+async def get_project_tree(user_id: int = Query(..., description="The user ID for the project tree")) -> ProjectTreeResponse:
     """Lists all projects and their sources (Tree view) for a user."""
     try:
-        gov = GovernanceRepository(db_manager, user_id=user_id)
-        tree = await gov.get_project_tree(user_id)
-        return {"status": "success", "data": tree}
+        tree = await GovernanceRepository(db_manager, user_id=user_id).get_project_tree(user_id)
+        
+        # Convert to Pydantic models for type safety
+        project_tree_data = []
+        for project in tree:
+            # Convert sources to SourceWithPaper models
+            sources_data = []
+            logger.info(f"Processing sources for project {project.get('id')}: {project.get('sources', [])}")
+            for source in project.get('sources', []):
+                # Skip sources with missing required fields
+                if not source.get('source_id'):
+                    logger.warning(f"Skipping source with missing source_id in project {project.get('id')}. Source data: {source}")
+                    continue
+                if not source.get('project_id'):
+                    logger.warning(f"Skipping source {source.get('source_id')} with missing project_id. Source data: {source}")
+                    continue
+
+                # Extract paper metadata from metadata_json if available
+                ai_title = None
+                ai_authors = None
+                ai_year = None
+                ai_summary = None
+                
+                if source.get('metadata_json'):
+                    try:
+                        import json
+                        metadata = json.loads(source.get('metadata_json'))
+                        ai_metadata = metadata.get('ai_metadata', {})
+                        ai_title = ai_metadata.get('title')
+                        ai_authors = ', '.join(ai_metadata.get('authors', [])) if ai_metadata.get('authors') else None
+                        ai_year = ai_metadata.get('publication_year')
+                        ai_summary = ai_metadata.get('abstract')
+                    except (json.JSONDecodeError, AttributeError):
+                        pass
+                    
+                sources_data.append(SourceWithPaper(
+                    id=source.get('source_id'),  # Use source_id as the id field
+                    user_id=source.get('user_id') or user_id,  # Use fallback user_id if None
+                    project_id=source.get('project_id'),
+                    plugin_id=source.get('plugin_id', 1),
+                    file_hash=source.get('file_hash'),
+                    filename=source.get('filename'),
+                    file_path=source.get('file_path'),
+                    category=source.get('category'),
+                    metadata_json=source.get('metadata_json'),
+                    total_chunks=source.get('total_chunks', 0),
+                    processed_chunks=source.get('processed_chunks', 0),
+                    status=source.get('status', 'pending'),
+                    error_msg=source.get('error_msg'),
+                    last_processed_at=source.get('last_processed_at'),
+                    created_at=source.get('created_at'),
+                    project_name=source.get('project_name'),
+                    ai_title=ai_title,  # Use extracted metadata
+                    ai_authors=ai_authors,  # Use extracted metadata
+                    ai_year=ai_year,  # Use extracted metadata
+                    ai_summary=ai_summary  # Use extracted metadata
+                ))
+            
+            # Create ProjectTree model
+            project_tree_data.append(ProjectTree(
+                id=project.get('id'),
+                user_id=project.get('user_id') or user_id,  # Use fallback user_id if None
+                org_id=project.get('org_id'),
+                project_name=project.get('project_name'),
+                objective=project.get('objective'),
+                settings_json=project.get('settings_json'),
+                status=project.get('status', 'active'),
+                created_at=project.get('created_at'),
+                sources=sources_data
+            ))
+        
+        return ProjectTreeResponse(status="success", data=project_tree_data)
+        
     except Exception as e:
         logger.error(f"Error getting project tree: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -110,7 +203,6 @@ async def update_project(project_id: int, user_id: int = Query(..., description=
 async def delete_project(project_id: int, user_id: int = Query(...)):
     """Deletes a project and its associated data."""
     try:
-        gov = GovernanceRepository(db_manager, user_id=user_id)
         # We need to implement delete_project in GovernanceRepository or do it here
         with db_manager.get_connection(user_id=user_id) as conn:
             # Check if project exists and belongs to user

@@ -66,9 +66,9 @@ class ResearchPlugin(BasePlugin):
                         sro_list=sro_list
                     )
                 await core_storage_repo.update_chunk_status(chunk_id, 'completed')
-                logger.info(f"    -> ✅ Successfully processed chunk_id: {chunk_id}")
+                logger.info(f"    -> Successfully processed chunk_id: {chunk_id}")
             except Exception as e:
-                logger.error(f"    -> ❌ Failed to process chunk {chunk_id}: {e}")
+                logger.error(f"    -> Failed to process chunk {chunk_id}: {e}")
                 await core_storage_repo.update_chunk_status(chunk_id, 'failed', str(e))
 
     async def process(self, source: Dict[str, Any]):
@@ -77,6 +77,12 @@ class ResearchPlugin(BasePlugin):
         file_path = source.get('file_path')
         file_hash = source.get('file_hash')
         project_id = source.get('project_id')
+        
+        # Generate file_hash if missing
+        if not file_hash:
+            import hashlib
+            file_hash = hashlib.md5(str(source_id).encode()).hexdigest()
+            logger.info(f"  -> Generated file_hash: {file_hash}")
         
         logger.info(f"[{self.plugin_name}] Starting processing for source_id: {source_id}")
 
@@ -100,16 +106,24 @@ class ResearchPlugin(BasePlugin):
                 chunks = await core_storage_repo.get_chunks_for_source(source_id)
             logger.info(f"  -> Found {len(chunks)} chunks to process.")
 
-            # --- Metadata Extraction (เหมือนเดิม) ---
+            # --- Metadata Extraction (ปรับปรุงให้ดีขึ้น) ---
             if chunks:
                 logger.info("  -> Step 3: Extracting metadata...")
-                first_chunk_text = chunks[0].get('chunk_text', '')
-                logger.info(f"  -> First chunk text length: {len(first_chunk_text)} characters")
+                
+                # Combine multiple chunks for better metadata extraction
+                combined_text = ""
+                max_chunks_for_metadata = min(3, len(chunks))  # Use first 3 chunks
+                
+                for i in range(max_chunks_for_metadata):
+                    chunk_text = chunks[i].get('chunk_text', '')
+                    combined_text += chunk_text + "\n\n"
+                
+                logger.info(f"  -> Using {max_chunks_for_metadata} chunks for metadata extraction (total length: {len(combined_text)} characters)")
                 
                 try:
                     metadata_text, _ = await self.ai_service.process_with_prompt(
                         system_prompt=METADATA_PROMPT,
-                        user_content=first_chunk_text, is_json=True
+                        user_content=combined_text, is_json=True
                     )
                     metadata = json.loads(metadata_text)
                     logger.info(f"  -> Extracted metadata: {json.dumps(metadata, indent=2, ensure_ascii=False)}")

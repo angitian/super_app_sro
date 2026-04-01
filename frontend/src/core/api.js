@@ -1,4 +1,4 @@
-const BASE_URL = '/api';
+const BASE_URL = 'http://localhost:8001/api';
 
 export const API = {
     async request(endpoint, options = {}) {
@@ -48,6 +48,13 @@ export const API = {
 
     delete(endpoint) {
         return this.request(endpoint, { method: 'DELETE' });
+    },
+
+    patch(endpoint, body) {
+        return this.request(endpoint, {
+            method: 'PATCH',
+            body: JSON.stringify(body),
+        });
     },
 
     // Handles FormData (for file uploads)

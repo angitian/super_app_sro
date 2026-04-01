@@ -1,10 +1,10 @@
 import os
-from fastapi import FastAPI
+import logging
+import uvicorn
+from typing import List
+from fastapi import FastAPI, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
-import uvicorn
-import logging
 
 # ใช้ db_manager จาก connection ของเราเพื่ออ่านค่าจริง
 from backend.core.database.connection import db_manager
@@ -23,9 +23,6 @@ def serve_dashboard():
     if os.path.exists(dashboard_path):
         return FileResponse(dashboard_path)
     return {"message": "index.html not found in frontend/public"}
-
-from typing import List
-from fastapi import Query
 
 @app.get("/api/metrics")
 def get_dashboard_metrics(project_id: List[int] = Query(default=[]), user_id: int = 1):
@@ -92,7 +89,8 @@ def get_dashboard_metrics(project_id: List[int] = Query(default=[]), user_id: in
             cursor.execute(f"""
                 SELECT 
                     id, filename, status, total_chunks, 
-                    CASE WHEN processed_chunks > total_chunks THEN total_chunks ELSE processed_chunks END as processed_chunks 
+                    CASE WHEN processed_chunks > total_chunks THEN total_chunks ELSE processed_chunks END as processed_chunks,
+                    metadata_json
                 FROM sources 
                 WHERE project_id IN ({placeholders})
                 ORDER BY 
@@ -111,7 +109,8 @@ def get_dashboard_metrics(project_id: List[int] = Query(default=[]), user_id: in
                     "filename": row[1],
                     "status": row[2],
                     "total_chunks": row[3],
-                    "processed_chunks": row[4]
+                    "processed_chunks": row[4],
+                    "metadata_json": row[5]
                 }
                 for row in cursor.fetchall()
             ]
@@ -147,7 +146,16 @@ def get_mindmap_data(project_id: int = 1, user_id: int = 1):
             # Check if sources table exists (prevent error if DB is new)
             cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='sources'")
             if not cursor.fetchone():
-                return {"status": "success", "data": empty_data}
+                return {
+                    "status": "success",
+                    "data": {
+                        "sources_by_status": [],
+                        "entities_by_category": [],
+                        "top_relations": [],
+                        "chunks_progress": {"total": 0, "processed": 0},
+                        "pipeline_sources": []
+                    }
+                }
             
             # ดึงข้อมูล SRO จาก Knowledge Graph
             query = """

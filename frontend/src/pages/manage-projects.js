@@ -21,26 +21,26 @@ export class ManageProjectsPage {
                     </button>
                     <div class="flex items-center gap-2">
                         <i data-lucide="settings-2" class="w-6 h-6 text-indigo-600"></i>
-                        <span class="font-outfit font-bold text-xl tracking-tight">Project Management</span>
+                        <span class="font-outfit font-bold text-xl tracking-tight">จัดการโปรเจกต์ (Project Management)</span>
                     </div>
                 </div>
                 <button id="new-project-btn" class="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all font-bold shadow-lg shadow-indigo-200">
                     <i data-lucide="plus" class="w-5 h-5"></i>
-                    <span>Create Project</span>
+                    <span>สร้างโปรเจกต์ใหม่</span>
                 </button>
             </header>
 
             <div class="flex-1 overflow-y-auto p-8">
                 <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-                    <!-- Loading State -->
+                    
                     <div class="p-12 text-center col-span-full">
                         <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-                        <p class="text-slate-500">Loading your projects...</p>
+                        <p class="text-slate-500">กำลังโหลดโปรเจกต์ของคุณ...</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Modals Container -->
+            
             <div id="modals" class="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center"></div>
         `;
 
@@ -52,7 +52,7 @@ export class ManageProjectsPage {
     }
 
     initEventListeners(container) {
-        container.querySelector('#back-btn').onclick = () => this.app.navigate('paper');
+        container.querySelector('#back-btn').onclick = () => this.app.navigate('research');
         container.querySelector('#new-project-btn').onclick = () => this.showCreateProjectModal(container);
     }
 
@@ -79,8 +79,8 @@ export class ManageProjectsPage {
                     <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-300">
                         <i data-lucide="folder-plus" class="w-10 h-10"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-700 mb-2">No projects yet</h3>
-                    <p class="text-slate-500">Create your first project to start analyzing papers.</p>
+                    <h3 class="text-xl font-bold text-slate-700 mb-2">ยังไม่มีโปรเจกต์</h3>
+                    <p class="text-slate-500">สร้างโปรเจกต์แรกของคุณเพื่อเริ่มต้นวิเคราะห์งานวิจัย</p>
                 </div>
             `;
             if (window.initIcons) window.initIcons();
@@ -106,19 +106,19 @@ export class ManageProjectsPage {
                     </div>
                 </div>
                 <h3 class="text-xl font-bold font-outfit text-slate-900 group-hover:text-indigo-600 transition-all truncate">${project.project_name}</h3>
-                <p class="text-slate-500 text-sm mt-1 line-clamp-2 min-h-[2.5rem]">${project.objective || 'No objective set'}</p>
+                <p class="text-slate-500 text-sm mt-1 line-clamp-2 min-h-[2.5rem]">${project.objective || 'ไม่มีรายละเอียดวัตถุประสงค์'}</p>
                 
                 <div class="mt-6 pt-6 border-t border-slate-100 flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">
-                            ${project.status || 'Active'}
+                            ${project.status === 'active' ? 'กำลังใช้งาน' : project.status || 'ปกติ'}
                         </span>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
                             <i data-lucide="file-text" class="w-3 h-3 mr-1"></i>
-                            ${project.document_count || 0} papers
+                            ${project.document_count || 0} ไฟล์
                         </span>
                     </div>
-                    <span class="text-xs font-bold text-slate-400">Created ${new Date(project.created_at).toLocaleDateString()}</span>
+                    <span class="text-xs font-bold text-slate-400">สร้างเมื่อ ${new Date(project.created_at).toLocaleDateString('th-TH')}</span>
                 </div>
             `;
 
@@ -147,7 +147,7 @@ export class ManageProjectsPage {
         modal.innerHTML = `
             <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-8 animate-in slide-in-from-bottom-4 duration-300">
                 <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-2xl font-bold font-outfit text-slate-900">Create New Project</h3>
+                    <h3 class="text-2xl font-bold font-outfit text-slate-900">สร้างโปรเจกต์ใหม่</h3>
                     <button class="close-modal p-2 hover:bg-slate-100 rounded-lg text-slate-400 transition-all">
                         <i data-lucide="x" class="w-6 h-6"></i>
                     </button>
@@ -155,16 +155,16 @@ export class ManageProjectsPage {
 
                 <form id="create-project-form" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">Project Name</label>
-                        <input type="text" name="project_name" required placeholder="Education Impact Study" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อโปรเจกต์</label>
+                        <input type="text" name="project_name" required placeholder="เช่น ผลกระทบของการศึกษาดิจิทัล" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">Objective / Description</label>
-                        <textarea name="objective" rows="3" placeholder="Describe what you want to analyze..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"></textarea>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">วัตถุประสงค์ / รายละเอียด</label>
+                        <textarea name="objective" rows="3" placeholder="อธิบายสิ่งที่คุณต้องการวิเคราะห์..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"></textarea>
                     </div>
 
                     <button type="submit" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg shadow-indigo-200 transition-all mt-4">
-                        Create Project
+                        สร้างโปรเจกต์
                     </button>
                 </form>
             </div>
@@ -215,13 +215,13 @@ export class ManageProjectsPage {
                         </div>
                         <div>
                             <h3 class="text-2xl font-bold font-outfit text-slate-900">${project.project_name}</h3>
-                            <p class="text-slate-500 text-sm">${project.objective || 'Manage artifacts and extraction'}</p>
+                            <p class="text-slate-500 text-sm">${project.objective || 'จัดการเอกสารและการสกัดข้อมูล'}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <button id="extract-btn" class="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all font-bold shadow-lg shadow-indigo-200">
                             <i data-lucide="sparkles" class="w-5 h-5"></i>
-                            <span>Start Extraction</span>
+                            <span>เริ่มสกัดข้อมูล (Start Extraction)</span>
                         </button>
                         <button class="close-modal p-2 hover:bg-slate-100 rounded-lg text-slate-400 transition-all">
                             <i data-lucide="x" class="w-6 h-6"></i>
@@ -229,50 +229,50 @@ export class ManageProjectsPage {
                     </div>
                 </div>
 
-                <!-- Processing Progress Indicator -->
+                
                 <div id="processing-progress" class="hidden px-8 py-4 bg-blue-50 border-b border-blue-200">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
                             <i data-lucide="loader-2" class="w-4 h-4 text-white animate-spin"></i>
                         </div>
                         <div class="flex-1">
-                            <p class="text-blue-900 font-semibold">Processing documents...</p>
-                            <p class="text-blue-600 text-sm">Extracting metadata and analyzing content</p>
+                            <p class="text-blue-900 font-semibold">กำลังประมวลผลเอกสาร...</p>
+                            <p class="text-blue-600 text-sm">กำลังสกัดข้อมูลเมตาและวิเคราะห์เนื้อหา</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="flex-1 overflow-y-auto p-8">
                     <div class="flex items-center justify-between mb-6">
-                        <h4 class="text-sm font-bold text-slate-400 uppercase tracking-widest">Project Documents</h4>
+                        <h4 class="text-sm font-bold text-slate-400 uppercase tracking-widest">เอกสารในโปรเจกต์ (Project Documents)</h4>
                         <div class="relative">
                             <input type="file" id="file-upload" multiple accept=".pdf" class="hidden">
                             <button id="upload-trigger" class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg hover:border-indigo-500 text-slate-600 transition-all font-bold shadow-sm">
                                 <i data-lucide="upload-cloud" class="w-4 h-4 text-indigo-500"></i>
-                                <span>Upload PDFs</span>
+                                <span>อัปโหลด PDF</span>
                             </button>
                         </div>
                     </div>
                     <div id="drop-zone" class="mb-6 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-6 text-center transition-all">
                         <div class="flex items-center justify-center gap-2 text-slate-500 font-semibold">
                             <i data-lucide="file-up" class="w-5 h-5 text-indigo-500"></i>
-                            <span>Drag & drop PDF files here</span>
+                            <span>ลากและวางไฟล์ PDF ที่นี่</span>
                         </div>
-                        <p class="mt-2 text-xs text-slate-400">or click Upload PDFs to browse files</p>
+                        <p class="mt-2 text-xs text-slate-400">หรือคลิก "อัปโหลด PDF" เพื่อเลือกไฟล์</p>
                     </div>
 
                     <div class="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
                         <table class="w-full text-left border-collapse">
                             <thead class="bg-white/50 text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-200">
                                 <tr>
-                                    <th class="px-6 py-4 text-left">Paper Information</th>
-                                    <th class="px-6 py-4 text-left">Status</th>
-                                    <th class="px-6 py-4 text-right">Actions</th>
+                                    <th class="px-6 py-4 text-left">ข้อมูลงานวิจัย (Paper Information)</th>
+                                    <th class="px-6 py-4 text-left">สถานะ (Status)</th>
+                                    <th class="px-6 py-4 text-right">จัดการ (Actions)</th>
                                 </tr>
                             </thead>
                             <tbody id="source-list" class="divide-y divide-slate-100">
                                 <tr>
-                                    <td colspan="3" class="px-6 py-12 text-center text-slate-400 text-sm italic">Loading documents...</td>
+                                    <td colspan="3" class="px-6 py-12 text-center text-slate-400 text-sm italic">กำลังโหลดเอกสาร...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -346,7 +346,7 @@ export class ManageProjectsPage {
                     tr.innerHTML = `
                         <td class="px-6 py-4">
                             <div class="space-y-2">
-                                <!-- Paper Title -->
+                                
                                 <div class="flex items-start gap-3">
                                     <div class="p-2 bg-slate-100 rounded-lg text-slate-400 group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-all mt-1">
                                         <i data-lucide="file-text" class="w-4 h-4"></i>
@@ -357,7 +357,7 @@ export class ManageProjectsPage {
                                     </div>
                                 </div>
                                 
-                                <!-- Authors and Year -->
+                                
                                 <div class="ml-11 flex items-center gap-4 text-xs text-slate-600">
                                     ${authors.length > 0 ? `
                                         <div class="flex items-center gap-1">
@@ -383,7 +383,7 @@ export class ManageProjectsPage {
                                     `}
                                 </div>
                                 
-                                <!-- Abstract -->
+                                
                                 ${abstract ? `
                                     <div class="ml-11">
                                         <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">${abstract}</p>
@@ -566,8 +566,8 @@ export class ManageProjectsPage {
                             <i data-lucide="edit-3" class="w-6 h-6"></i>
                         </div>
                         <div>
-                            <h2 class="text-2xl font-bold font-outfit text-slate-900">Edit Project</h2>
-                            <p class="text-slate-500 text-sm">Update project information</p>
+                            <h2 class="text-2xl font-bold font-outfit text-slate-900">แก้ไขโปรเจกต์</h2>
+                            <p class="text-slate-500 text-sm">อัปเดตข้อมูลโปรเจกต์ของคุณ</p>
                         </div>
                     </div>
                     <button id="close-modal-btn" class="p-2 hover:bg-slate-100 rounded-xl text-slate-400 transition-all">
@@ -576,11 +576,11 @@ export class ManageProjectsPage {
                 </div>
 
                 <form id="edit-project-form" class="space-y-6">
-                    <input type="hidden" id="project-id" value="${project.id}">
+                    <input type="hidden" id="project-id" name="project-id" value="${project.id}">
                     
                     <div>
                         <label for="project-name" class="block text-sm font-bold font-outfit text-slate-700 mb-2">
-                            Project Name <span class="text-red-500">*</span>
+                            ชื่อโปรเจกต์ <span class="text-red-500">*</span>
                         </label>
                         <input 
                             type="text" 
@@ -588,21 +588,21 @@ export class ManageProjectsPage {
                             name="project_name"
                             value="${project.project_name}"
                             class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all font-sans"
-                            placeholder="Enter project name"
+                            placeholder="ใส่ชื่อโปรเจกต์"
                             required
                         >
                     </div>
 
                     <div>
                         <label for="objective" class="block text-sm font-bold font-outfit text-slate-700 mb-2">
-                            Objective / Description
+                            วัตถุประสงค์ / รายละเอียด
                         </label>
                         <textarea 
                             id="objective" 
                             name="objective"
                             rows="4"
                             class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all font-sans resize-none"
-                            placeholder="What is the main objective of this project?"
+                            placeholder="วัตถุประสงค์หลักของโปรเจกต์นี้คืออะไร?"
                         >${project.objective || ''}</textarea>
                     </div>
 
@@ -612,7 +612,7 @@ export class ManageProjectsPage {
                             class="flex-1 bg-indigo-600 text-white py-3 px-6 rounded-xl hover:bg-indigo-700 transition-all font-bold font-outfit shadow-lg shadow-indigo-200 flex items-center justify-center gap-2"
                         >
                             <i data-lucide="save" class="w-5 h-5"></i>
-                            <span>Save Changes</span>
+                            <span>บันทึกการเปลี่ยนแปลง</span>
                         </button>
                         <button 
                             type="button" 
@@ -620,7 +620,7 @@ export class ManageProjectsPage {
                             class="flex-1 bg-slate-100 text-slate-700 py-3 px-6 rounded-xl hover:bg-slate-200 transition-all font-bold font-outfit flex items-center justify-center gap-2"
                         >
                             <i data-lucide="x" class="w-5 h-5"></i>
-                            <span>Cancel</span>
+                            <span>ยกเลิก</span>
                         </button>
                     </div>
                 </form>
@@ -644,7 +644,7 @@ export class ManageProjectsPage {
 
             try {
                 const projectId = formData.get('project-id');
-                await API.put(`/projects/${projectId}?user_id=1`, projectData);
+                await API.put(`/projects/${projectId}?user_id=${this.app.user.id}`, projectData);
                 
                 modal.remove();
                 this.loadProjects(container); // Reload projects
@@ -700,14 +700,14 @@ export class ManageProjectsPage {
                 extractBtn.disabled = true;
                 extractBtn.innerHTML = `
                     <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
-                    <span>Processing...</span>
+                    <span>กำลังประมวลผล...</span>
                 `;
                 extractBtn.classList.add('opacity-50', 'cursor-not-allowed');
             } else {
                 extractBtn.disabled = false;
                 extractBtn.innerHTML = `
                     <i data-lucide="play" class="w-4 h-4"></i>
-                    <span>Start Extraction</span>
+                    <span>เริ่มสกัดข้อมูล (Start Extraction)</span>
                 `;
                 extractBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             }
@@ -722,3 +722,4 @@ export class ManageProjectsPage {
         }
     }
 }
+

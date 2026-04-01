@@ -77,7 +77,11 @@ app.add_middleware(
 
 def create_admin_user_if_not_exists():
     """สร้าง User admin อัตโนมัติถ้ายังไม่มีในระบบ และ Migration password hash"""
-    db = DBConnection()
+    # --- Database Setup ---
+    # Use master_vault.db for production with real extracted data
+    db = DBConnection(base_data_dir="data")
+    # Use the default master_vault.db (encrypted) with real data
+    # db.master_path = os.path.join("data", "super_app.db")  # Commented out - use default
     try:
         with db.get_connection() as conn:
             cursor = conn.cursor()
@@ -174,6 +178,24 @@ app.include_router(upload_router, prefix="/api")
 app.include_router(process_router, prefix="/api")
 app.include_router(permissions_router, prefix="/api")
 app.include_router(admin_router, prefix="/api")
+
+# --- Research Chat Plugin Router ---
+try:
+    from backend.plugins.research.chat_api import router as research_chat_router
+    app.include_router(research_chat_router)
+    logger.info("✅ Research chat plugin router included at /api/research/chat")
+    print("🔥🔥🔥 [DEBUG] Research chat router included successfully! 🔥🔥🔥")
+except ImportError as e:
+    logger.warning(f"⚠️ Could not import research chat router: {e}")
+    print(f"🔥 [DEBUG] Failed to import research chat router: {e}")
+
+# --- Research Insights Plugin Router ---
+try:
+    from backend.plugins.research.insights_api import router as research_insights_router
+    app.include_router(research_insights_router)
+    logger.info("✅ Research insights plugin router included at /api/research")
+except ImportError as e:
+    logger.warning(f"⚠️ Could not import research insights router: {e}")
 
 # --- Legacy Dashboard Routes ---
 try:

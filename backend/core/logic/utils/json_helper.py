@@ -1,7 +1,7 @@
 import re
 import json
 import logging
-from typing import Any, Optional, Union, List, Dict
+from typing import Any, Optional, Dict
 
 logger = logging.getLogger("JSONHelper")
 
@@ -15,26 +15,50 @@ class JSONHelper:
     @staticmethod
     def parse_list(text: str) -> list:
         data = JSONHelper.repair_and_parse(text)
-        if data is None: return []
-        if isinstance(data, dict): return [data]
-        return data if isinstance(data, list) else []
+        if data is None:
+            return []
+        if isinstance(data, dict):
+            return [data]
+        if isinstance(data, list):
+            return data
+        return []
 
     @staticmethod
     def repair_and_parse(text: str) -> Optional[Dict[str, Any]]:
-        if not text: return None
+        if not text:
+            return None
 
-        # 1. ล้าง Markdown และส่วนหัว/ท้ายที่ไม่ใช่ JSON
+        # 1. Extract JSON from potential surrounding text/markdown
+        # Look for the first '{' and last '}'
+        try:
+            start_idx = text.find('{')
+            end_idx = text.rfind('}')
+            
+            # Also check for arrays if it's not an object
+            array_start = text.find('[')
+            array_end = text.rfind(']')
+            
+            if start_idx == -1 or (array_start != -1 and array_start < start_idx):
+                start_idx = array_start
+                end_idx = array_end
+                
+            if start_idx != -1 and end_idx != -1 and end_idx > start_idx:
+                text = text[start_idx:end_idx + 1]
+        except Exception as e:
+            logger.warning(f"Error extracting JSON boundaries: {e}")
+
+        # 2. ล้าง Markdown และส่วนหัว/ท้ายที่อาจจะยังหลงเหลือ
         text = re.sub(r"```json\s?|```", "", text).strip()
         
         # ✅ เพิ่ม: ลบคอมม่าค้างก่อนปิดวงเล็บ (Trailing Commas)
         text = re.sub(r',\s*([\]}])', r'\1', text) 
 
-        # 2. 🛡️ แก้ไขปัญหา Truncated JSON
+        # 3. 🛡️ แก้ไขปัญหา Truncated JSON
         if not (text.endswith('}') or text.endswith(']')):
-            if text.count('"') % 2 != 0: text += '"'
+            if text.count('"') % 2 != 0:
+                text += '"'
             
             # ปิดวงเล็บตามลำดับชั้น (Object -> List -> Items)
-            # ปรับให้ฉลาดขึ้นตาม Blueprint Cycle 3
             open_braces = text.count('{') - text.count('}')
             open_brackets = text.count('[') - text.count(']')
             
@@ -46,7 +70,7 @@ class JSONHelper:
             if open_braces > 0:
                 text += '}' * open_braces
 
-        # 3. จัดการ Backslash (เปลี่ยนเฉพาะที่ผิดมาตรฐาน)
+        # 4. จัดการ Backslash (เปลี่ยนเฉพาะที่ผิดมาตรฐาน)
         text = re.sub(r'\\(?![/u"\\bfnrt])', r'\\\\', text) 
         text = re.sub(r"[\x00-\x1f\x7f]", "", text)
 
@@ -61,7 +85,8 @@ class JSONHelper:
             truncated = re.sub(r'[,:\[\{\"]+$', '', truncated)
             
             # ปิดโครงสร้างใหม่
-            if truncated.count('"') % 2 != 0: truncated += '"'
+            if truncated.count('"') % 2 != 0:
+                truncated += '"'
             truncated += '}' * (truncated.count('{') - truncated.count('}'))
             truncated += ']' * (truncated.count('[') - truncated.count(']'))
             
@@ -80,7 +105,8 @@ class JSONHelper:
             return False
         
         items = data["extracted_knowledge"]
-        if not isinstance(items, list): return False
+        if not isinstance(items, list):
+            return False
         
         # เช็คอย่างน้อย 1 field สำคัญ
         for item in items:

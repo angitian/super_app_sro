@@ -1,0 +1,404 @@
+/* Interactive Citation System Styles */
+
+/* Citation Badge Styles */
+.citation-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 2px 6px;
+    margin: 0 2px;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border: 1px solid #90caf9;
+    border-radius: 12px;
+    color: #1565c0;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    z-index: 10;
+}
+
+.citation-badge:hover {
+    transform: scale(1.15);
+    background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+    border-color: #64b5f6;
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+    z-index: 20;
+}
+
+.citation-badge:active {
+    transform: scale(0.95);
+}
+
+/* Citation Tooltip Styles */
+.citation-tooltip {
+    position: fixed;
+    background: linear-gradient(135deg, #263238 0%, #37474f 100%);
+    color: #fff;
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    max-width: 400px;
+    min-width: 300px;
+    z-index: 1000;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    animation: tooltipFadeIn 0.2s ease-out;
+    pointer-events: none;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.citation-tooltip-header {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #81d4fa;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 6px;
+}
+
+.citation-location {
+    font-size: 12px;
+    color: #b3e5fc;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.citation-tooltip-content {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #e1f5fe;
+    font-style: italic;
+}
+
+/* Evidence Card Styles */
+.evidence-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.evidence-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #2196f3, #1976d2);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.evidence-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    border-color: #bbdefb;
+}
+
+.evidence-card:hover::before {
+    opacity: 1;
+}
+
+.evidence-card-highlighted {
+    animation: cardGlow 2s ease-in-out;
+    border-color: #2196f3;
+    box-shadow: 0 0 20px rgba(33, 150, 243, 0.4);
+}
+
+@keyframes cardGlow {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(33, 150, 243, 0.4);
+        border-color: #2196f3;
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(33, 150, 243, 0.6);
+        border-color: #1976d2;
+    }
+}
+
+.evidence-card-header {
+    margin-bottom: 12px;
+}
+
+.evidence-citation-numbers {
+    display: inline-block;
+    background: linear-gradient(135deg, #2196f3, #1976d2);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.evidence-card-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #263238;
+    margin-bottom: 4px;
+    line-height: 1.3;
+}
+
+.evidence-card-authors {
+    font-size: 12px;
+    color: #546e7a;
+    margin-bottom: 4px;
+}
+
+.evidence-location {
+    font-size: 11px;
+    color: #1976d2;
+    font-weight: 500;
+}
+
+.evidence-context {
+    background: linear-gradient(135deg, #f3e5f5 0%, #e1f5fe 100%);
+    border-left: 4px solid #9c27b0;
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 0 8px 8px 0;
+}
+
+.evidence-context-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6a1b9a;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.evidence-context-text {
+    font-size: 12px;
+    color: #37474f;
+    line-height: 1.4;
+    font-style: italic;
+}
+
+.evidence-card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.evidence-action-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.evidence-action-btn.primary {
+    background: linear-gradient(135deg, #2196f3, #1976d2);
+    color: white;
+}
+
+.evidence-action-btn.primary:hover {
+    background: linear-gradient(135deg, #1976d2, #1565c0);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+}
+
+.evidence-action-btn.secondary {
+    background: linear-gradient(135deg, #78909c, #607d8b);
+    color: white;
+}
+
+.evidence-action-btn.secondary:hover {
+    background: linear-gradient(135deg, #607d8b, #546e7a);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(96, 125, 139, 0.3);
+}
+
+/* Bibliography Container Updates */
+#bibliography-container {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#bibliography-content {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+#bibliography-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+#bibliography-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+#bibliography-content::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+#bibliography-content::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .citation-tooltip {
+        max-width: 280px;
+        min-width: 250px;
+        font-size: 12px;
+    }
+    
+    .evidence-card {
+        padding: 12px;
+    }
+    
+    .evidence-card-title {
+        font-size: 13px;
+    }
+    
+    .evidence-action-btn {
+        padding: 5px 10px;
+        font-size: 10px;
+    }
+}
+
+/* Animation for smooth scrolling */
+.evidence-card {
+    scroll-behavior: smooth;
+}
+
+/* Loading state for citations */
+.citation-badge.loading {
+    animation: citationPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes citationPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.6;
+    }
+}
+
+/* Sidebar & Layout Enhancements */
+
+#sidebar-wrapper {
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+}
+
+#sidebar-resizer:hover {
+    box-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
+}
+
+#sidebar-toggle {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#sidebar-toggle:hover {
+    transform: scale(1.1);
+    border-color: #6366f1;
+    color: #6366f1;
+}
+
+#sidebar-toggle i {
+    transition: transform 0.3s ease;
+}
+
+/* Custom Scrollbar for Sidebar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Thread Item Animations */
+.thread-item {
+    transition: all 0.2s ease;
+}
+
+.thread-item:hover .rename-thread-btn,
+.thread-item:hover .delete-thread-btn {
+    opacity: 1;
+}
+
+.thread-rename-input {
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Tooltip for Collapsed Sidebar Icons */
+.tooltip {
+    position: relative;
+}
+
+.tooltip:hover::after {
+    content: attr(title);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 10px;
+    padding: 4px 8px;
+    background: #1e293b;
+    color: white;
+    font-size: 11px;
+    border-radius: 4px;
+    white-space: nowrap;
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+/* Sidebar Hierarchy Polish */
+#recent-threads-list, #file-list {
+    scroll-behavior: smooth;
+}
+
+.source-item {
+    transition: all 0.15s ease;
+}
+
+.source-item:hover {
+    background-color: white;
+    transform: translateX(2px);
+}

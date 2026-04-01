@@ -41,13 +41,19 @@ class ResearchRepository:
         query = """
         INSERT INTO res_papers (
             source_id, file_hash, title, authors, publication_year, journal_name, 
-            doi, volume, issue, pages, journal_impact_factor, citation_count, abstract, status
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'metadata_extracted')
+            doi, volume, issue, pages, journal_impact_factor, citation_count, 
+            abstract, keywords, methodology, findings, conclusions, status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'metadata_extracted')
         ON CONFLICT(file_hash) DO UPDATE SET
             title = excluded.title,
             authors = excluded.authors,
             publication_year = excluded.publication_year,
             journal_name = excluded.journal_name,
+            abstract = excluded.abstract,
+            keywords = excluded.keywords,
+            methodology = excluded.methodology,
+            findings = excluded.findings,
+            conclusions = excluded.conclusions,
             status = 'metadata_extracted';
         """
         try:
@@ -66,7 +72,11 @@ class ResearchRepository:
                     metadata.get('pages'),
                     metadata.get('journal_impact_factor'),
                     metadata.get('citation_count'),
-                    metadata.get('key_findings_summary') # Assuming abstract maps to this field
+                    metadata.get('abstract'),
+                    json.dumps(metadata.get('keywords')),
+                    metadata.get('methodology'),
+                    metadata.get('findings'),
+                    metadata.get('conclusions')
                 )
                 logger.info(f"[Repository] SQL params prepared: title={params[2]}, year={params[4]}, journal={params[5]}")
                 conn.execute(query, params)

@@ -2,7 +2,7 @@ import os
 import logging
 import hashlib
 from contextlib import contextmanager
-from typing import Optional, List
+from typing import Optional
 
 from dotenv import load_dotenv
 
@@ -43,22 +43,65 @@ class DBConnection:
         return hashlib.sha256(seed).hexdigest()
     
     def _ensure_master_exists(self):
-        """ตรวจสอบว่ามีตารางพื้นฐานหรือยัง ถ้าไม่มีให้สั่งสร้าง"""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            # เช็คว่ามีตาราง sources หรือยัง
-            check = cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='sources';").fetchone()
-            if not check:
-                logger.info("🏗️ Tables not found, initializing Schema...")
-                all_queries = CoreSchema.get_master_queries() + \
-                              CoreSchema.get_user_queries() + \
-                              ResearchSchema.get_queries() + \
-                              FullResearchSchema.get_queries()
-                for query in all_queries:
-                    if query.strip():
-                        cursor.execute(query.strip())
-                conn.commit()
-                logger.info("✅ All tables created successfully.")
+        """ตรวจสอบว่ามีตารางพื้นฐานหรือยัง ถ้าไม่มีให้สั่งสร้าง และทำการ Migrate ข้อมูลถ้าจำเป็น"""
+        logger.info("🏗️ Checking database schema...")
+        try:
+            with self.get_connection() as conn:
+                cursor = conn.cursor()
+                # 1. เช็คว่ามีตารางพื้นฐานที่จำเป็นที่สุดหรือยัง (ถ้าไม่มีเลยคือ DB ใหม่)
+                check = cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='core_projects';").fetchone()
+                
+                if not check:
+                    logger.info("🏗️ core_projects table not found. Initializing full schema...")
+                    # เริ่ม Transaction สำหรับการสร้างตารางทั้งหมด
+                    cursor.execute("BEGIN TRANSACTION;")
+                    all_queries = CoreSchema.get_master_queries() + \
+                                  CoreSchema.get_user_queries() + \
+                                  ResearchSchema.get_queries() + \
+                                  FullResearchSchema.get_plugin_queries()
+                    for query in all_queries:
+                        if query.strip():
+                            cursor.execute(query.strip())
+                    conn.commit()
+                    logger.info("✅ Full schema initialized.")
+                else:
+                    # 2. Migration: ตรวจสอบและเพิ่มตารางหรือคอลัมน์ที่ขาดหายไป
+                    logger.info("🔍 core_projects found. Checking for missing chat tables/columns...")
+                    
+                    # ตรวจสอบตารางแชท (ให้แน่ใจว่าสร้างตารางใหม่ๆ ถ้ายังไม่มี)
+                    chat_tables = {
+                        'chat_threads': CoreSchema.CREATE_CHAT_THREADS_TABLE,
+                        'chat_messages': CoreSchema.CREATE_CHAT_MESSAGES_TABLE,
+                        'chat_summaries': CoreSchema.CREATE_CHAT_SUMMARIES_TABLE
+                    }
+
+                    for table_name, create_sql in chat_tables.items():
+                        try:
+                            cursor.execute(create_sql.strip())
+                        except Exception as e:
+                            logger.debug(f"Table {table_name} already exists or error: {e}")
+                    
+                    # ตรวจสอบคอลัมน์ที่เพิ่มใหม่ในตารางที่มีอยู่แล้ว
+                    migration_queries = [
+                        ("chat_threads", "selected_source_ids", "ALTER TABLE chat_threads ADD COLUMN selected_source_ids TEXT;"),
+                        ("chat_threads", "summary", "ALTER TABLE chat_threads ADD COLUMN summary TEXT;")
+                    ]
+                    
+                    for table, column, sql in migration_queries:
+                        try:
+                            # ตรวจสอบว่าคอลัมน์มีอยู่แล้วหรือไม่
+                            cursor.execute(f"PRAGMA table_info({table});")
+                            columns = [col[1] for col in cursor.fetchall()]
+                            if column not in columns:
+                                logger.info(f"🔄 Migrating {table}: adding {column} column")
+                                cursor.execute(sql)
+                                logger.info(f"✅ Migration successful: {sql}")
+                        except Exception as e:
+                            logger.warning(f"⚠️ Migration warning for {table}.{column}: {e}")
+                
+                logger.info("✅ Database schema verification completed.")
+        except Exception as e:
+            logger.error(f"❌ Database Schema Verification Failed: {e}", exc_info=True)
 
     def _looks_like_plain_sqlite(self, path: str) -> bool:
         """Best-effort check for SQLite magic header."""

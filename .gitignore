@@ -35,7 +35,7 @@ crash_log.txt
 *.log
 *.txt
 doc/
-*.md
+#*.md
 jeab_v2/
 .continue/
 

@@ -1,5 +1,4 @@
 import re
-import sqlite3
 import json
 import logging
 from typing import List, Dict, Any, Optional
@@ -20,14 +19,16 @@ class KnowledgeRepository:
 
     async def _find_or_create_entity_internal(self, conn, name: str, category: str = None) -> int:
         """[Atomic] รับ conn จากฟังก์ชันแม่เพื่อทำงานภายใต้ Transaction เดียวกัน"""
-        if not name: return 0
+        if not name:
+            return 0
         name = name.strip()
         select_query = "SELECT id FROM core_entities WHERE standard_name = ?"
         insert_query = "INSERT INTO core_entities (standard_name, category, status) VALUES (?, ?, 'active')"
         
         # ✅ ดึงข้อมูลแบบ Dict ตามกุญแจที่ตั้งไว้ใน connection.py
         row = conn.execute(select_query, (name,)).fetchone()
-        if row: return row['id'] 
+        if row:
+            return row['id'] 
         
         cursor = conn.execute(insert_query, (name, category))
         return cursor.lastrowid
@@ -49,7 +50,8 @@ class KnowledgeRepository:
         sub_id = await self._find_or_create_entity_internal(conn, sro.get('subject'), sro.get('subject_type'))
         obj_id = await self._find_or_create_entity_internal(conn, sro.get('object'), sro.get('object_type'))
 
-        if not (sub_id and obj_id): return 0, 0
+        if not (sub_id and obj_id):
+            return 0, 0
 
         query = """
             INSERT INTO knowledge_graph (
@@ -180,7 +182,8 @@ class KnowledgeRepository:
         [NEW] อัปเดตข้อมูล Intelligence พร้อมกันหลายรายการ (Batch Write)
         :param updates: List ของ Tuple (reliability_score, risk_level, direction, sro_id)
         """
-        if not updates: return
+        if not updates:
+            return
         query = """
             UPDATE knowledge_graph 
             SET confidence_score = ?, 
@@ -276,14 +279,80 @@ class KnowledgeRepository:
         except Exception as e:
             logger.error(f"❌ bulk_insert_kg_evidence Error: {e}")
 
-# --- ⚖️ Section 3.1: Data Sanitization (สำหรับล้างข้อมูลจาก AI) ---
+    async def save_bibliography_batch(self, source_id: int, bibliography_list: List[Dict[str, Any]]):
+        """
+        Save bibliography references extracted from paper chunks
+        :param source_id: Source ID of the paper
+        :param bibliography_list: List of bibliography entries with raw_text and parsed_metadata
+        """
+        if not bibliography_list:
+            return []
+        
+        inserted_ids = []
+        try:
+            with self._get_conn() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                
+                for bib_entry in bibliography_list:
+                    raw_text = bib_entry.get('raw_text', '')
+                    parsed_metadata = bib_entry.get('parsed_metadata', {})
+                    
+                    # Convert parsed metadata to JSON string
+                    metadata_json = json.dumps(parsed_metadata) if parsed_metadata else None
+                    
+                    query = """
+                        INSERT INTO res_bibliography (source_id, raw_reference_text, parsed_metadata_json)
+                        VALUES (?, ?, ?)
+                    """
+                    cursor = conn.execute(query, (source_id, raw_text, metadata_json))
+                    inserted_ids.append(cursor.lastrowid)
+                
+                conn.commit()
+                logger.info(f"💾 [Source {source_id}] Saved {len(inserted_ids)} bibliography entries")
+                return inserted_ids
+                
+        except Exception as e:
+            logger.error(f"❌ save_bibliography_batch Error: {e}")
+            raise e
+
+    async def get_bibliography_by_source(self, source_id: int) -> List[Dict[str, Any]]:
+        """
+        Retrieve bibliography entries for a specific source
+        :param source_id: Source ID of the paper
+        :return: List of bibliography entries
+        """
+        try:
+            with self._get_conn() as conn:
+                query = """
+                    SELECT id, raw_reference_text, parsed_metadata_json
+                    FROM res_bibliography
+                    WHERE source_id = ?
+                    ORDER BY id
+                """
+                rows = conn.execute(query, (source_id,)).fetchall()
+                
+                bibliography = []
+                for row in rows:
+                    entry = {
+                        'id': row['id'],
+                        'raw_text': row['raw_reference_text'],
+                        'parsed_metadata': json.loads(row['parsed_metadata_json']) if row['parsed_metadata_json'] else {}
+                    }
+                    bibliography.append(entry)
+                
+                return bibliography
+                
+        except Exception as e:
+            logger.error(f"❌ get_bibliography_by_source Error: {e}")
+            return []
 
     def _clean_float(self, val) -> Optional[float]:
         """
         ล้างค่า String ให้เหลือเฉพาะตัวเลข Float 
         รองรับ: 'p < 0.05', '.001', '1.2e-3', '0.01 (sig)'
         """
-        if val is None or val == "": return None
+        if val is None or val == "":
+            return None
         try:
             # แปลงเป็น string และล้างช่องว่าง
             s_val = str(val).lower().strip()
@@ -294,12 +363,14 @@ class KnowledgeRepository:
             if match:
                 return float(match.group())
             return None
-        except: 
+        except Exception:
             return None
 
     def _clean_int(self, val) -> Optional[int]:
         """ล้างค่ากลุ่มตัวอย่าง n"""
         try:
-            if val is None or val == "": return None
+            if val is None or val == "":
+                return None
             return int(float(val)) # แปลงผ่าน float เผื่อ AI ส่ง "12.0"
-        except: return None
+        except Exception:
+            return None

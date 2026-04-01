@@ -8,7 +8,7 @@ export class PluginSelectionPage {
         container.className = "flex-1 flex flex-col bg-slate-50";
         
         container.innerHTML = `
-            <!-- Header -->
+            
             <header class="h-16 border-b bg-white flex items-center justify-between px-8 shadow-sm">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white">
@@ -27,7 +27,7 @@ export class PluginSelectionPage {
                 </div>
             </header>
 
-            <!-- Grid Content -->
+            
             <div class="flex-1 overflow-y-auto p-8 flex flex-col items-center justify-center">
                 <div class="max-w-4xl w-full">
                     <div class="mb-12 text-center">
@@ -36,7 +36,7 @@ export class PluginSelectionPage {
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <!-- Dashboard Card -->
+                        
                         <div id="select-dashboard" class="group relative bg-white p-8 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 hover:border-green-500 cursor-pointer transition-all hover:scale-[1.02] overflow-hidden">
                             <div class="absolute -right-4 -top-4 w-32 h-32 bg-green-50 rounded-full group-hover:bg-green-100 transition-colors duration-500"></div>
                             
@@ -55,7 +55,7 @@ export class PluginSelectionPage {
                             </div>
                         </div>
 
-                        <!-- Paper Card -->
+                        
                         <div id="select-paper" class="group relative bg-white p-8 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 hover:border-indigo-500 cursor-pointer transition-all hover:scale-[1.02] overflow-hidden">
                             <div class="absolute -right-4 -top-4 w-32 h-32 bg-indigo-50 rounded-full group-hover:bg-indigo-100 transition-colors duration-500"></div>
                             
@@ -74,7 +74,7 @@ export class PluginSelectionPage {
                             </div>
                         </div>
 
-                        <!-- Kru Card -->
+                        
                         <div id="select-kru" class="group relative bg-white p-8 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 hover:border-amber-500 cursor-pointer transition-all hover:scale-[1.02] overflow-hidden">
                             <div class="absolute -right-4 -top-4 w-32 h-32 bg-amber-50 rounded-full group-hover:bg-amber-100 transition-colors duration-500"></div>
                             
@@ -99,10 +99,11 @@ export class PluginSelectionPage {
 
         container.querySelector('#logout-btn').onclick = () => this.app.logout();
         container.querySelector('#select-dashboard').onclick = () => this.app.navigate('dashboard');
-        container.querySelector('#select-paper').onclick = () => this.app.navigate('paper');
+        container.querySelector('#select-paper').onclick = () => this.app.navigate('research');
         container.querySelector('#select-kru').onclick = () => this.app.navigate('kru');
 
         if (window.initIcons) window.initIcons();
         return container;
     }
 }
+

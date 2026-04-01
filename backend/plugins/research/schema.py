@@ -22,7 +22,11 @@ class ResearchSchema:
         pages TEXT,                  -- เพิ่ม
         citation_count INTEGER,      -- เพิ่ม: สำหรับคำนวณ Reliability Score
         journal_impact_factor REAL,
-        abstract TEXT,
+        abstract TEXT,               -- เพิ่ม: บทคัดย่อ
+        keywords TEXT,               -- เพิ่ม: คำค้นหา (JSON array)
+        methodology TEXT,            -- เพิ่ม: วิธีการทดลอง
+        findings TEXT,               -- เพิ่ม: ผลการวิจัย
+        conclusions TEXT,            -- เพิ่ม: สรุปผลการวิจัย
         status TEXT DEFAULT 'pending', 
         processing_log TEXT,           
         FOREIGN KEY(source_id) REFERENCES sources(id)
@@ -39,6 +43,7 @@ class ResearchSchema:
         chunk_text BLOB NOT NULL,      -- เก็บ Binary
         embedding_768 BLOB,            
         char_count INTEGER,
+        page_number INTEGER,           -- ✅ เพิ่ม: สำหรับติดตามหน้าที่อ้างอิง
         status TEXT DEFAULT 'pending', 
         FOREIGN KEY (source_id) REFERENCES sources(id),
         FOREIGN KEY (paper_id) REFERENCES res_papers(id)
@@ -121,8 +126,9 @@ class ResearchSchema:
         "CREATE INDEX IF NOT EXISTS idx_res_stats_source ON res_experimental_context(source_id);",
         "CREATE INDEX IF NOT EXISTS idx_kg_evidence_chunk ON kg_evidence(chunk_id);",
         "CREATE INDEX IF NOT EXISTS idx_res_chunks_index ON res_chunks(chunk_index);",
+        "CREATE INDEX IF NOT EXISTS idx_res_chunks_page ON res_chunks(page_number);",  # เพิ่ม: สำหรับค้นหาตามหน้า
         
-        # ✅ ส่วนที่เพิ่มใหม่สำหรับ v.5.9
+        # ส่วนที่เพิ่มใหม่สำหรับ v.5.9
         "CREATE INDEX IF NOT EXISTS idx_res_stats_treatment ON res_experimental_context(treatment_entity_id);", # เร่งสปีด Standardizer
         "CREATE INDEX IF NOT EXISTS idx_res_papers_hash ON res_papers(file_hash);",                             # เร่งสปีดการเช็คไฟล์ซ้ำ
         "CREATE INDEX IF NOT EXISTS idx_entity_map_raw ON res_entity_map(raw_name);",                         # เร่งสปีดการ Map ชื่อ Entity

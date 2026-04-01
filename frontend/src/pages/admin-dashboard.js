@@ -14,7 +14,7 @@ export class AdminDashboardPage {
         container.className = "flex-1 flex flex-col bg-slate-50";
         
         container.innerHTML = `
-            <!-- Admin Header -->
+            
             <header class="h-16 border-b flex items-center justify-between px-6 bg-white">
                 <div class="flex items-center gap-3">
                     <button onclick="window.app.navigate('plugins')" class="p-2 hover:bg-slate-100 rounded-lg text-slate-400 transition-all">
@@ -38,10 +38,10 @@ export class AdminDashboardPage {
                 </div>
             </header>
 
-            <!-- Admin Content -->
+            
             <div class="flex-1 overflow-hidden">
                 <div class="h-full flex">
-                    <!-- Users Section -->
+                    
                     <section class="flex-1 p-6 overflow-y-auto">
                         <div class="flex items-center justify-between mb-6">
                             <div>
@@ -54,7 +54,7 @@ export class AdminDashboardPage {
                             </button>
                         </div>
 
-                        <!-- Users Table -->
+                        
                         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                             <div class="overflow-x-auto">
                                 <table class="w-full">
@@ -83,7 +83,7 @@ export class AdminDashboardPage {
                         </div>
                     </section>
 
-                    <!-- User Details Sidebar -->
+                    
                     <aside id="user-sidebar" class="w-96 bg-white border-l border-slate-200 p-6 overflow-y-auto hidden">
                         <div class="flex items-center justify-between mb-6">
                             <h3 class="text-lg font-bold text-slate-800">User Details</h3>
@@ -92,7 +92,7 @@ export class AdminDashboardPage {
                             </button>
                         </div>
                         <div id="user-details-content">
-                            <!-- User details will be rendered here -->
+                            
                         </div>
                     </aside>
                 </div>
@@ -373,3 +373,4 @@ export class AdminDashboardPage {
         if (window.initIcons) window.initIcons();
     }
 }
+

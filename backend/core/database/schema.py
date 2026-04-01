@@ -249,10 +249,20 @@ class CoreSchema:
     CREATE_CHAT_THREADS_TABLE = """
     CREATE TABLE IF NOT EXISTS chat_threads (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        project_id INTEGER NOT NULL,
         title TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+"""
+
+    CREATE_CHAT_THREAD_SOURCES_TABLE = """
+    CREATE TABLE IF NOT EXISTS chat_thread_sources (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        thread_id INTEGER NOT NULL,
+        source_id INTEGER NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (project_id) REFERENCES core_projects(id)
+        FOREIGN KEY (thread_id) REFERENCES chat_threads(id) ON DELETE CASCADE,
+        FOREIGN KEY (source_id) REFERENCES sources(id),
+        UNIQUE(thread_id, source_id)
     );
 """
 
@@ -305,9 +315,10 @@ class CoreSchema:
         "CREATE INDEX IF NOT EXISTS idx_debate_project ON core_debate_logs(project_id);",
         
         # 4. Index สำหรับ Chat System
-        "CREATE INDEX IF NOT EXISTS idx_chat_threads_project ON chat_threads(project_id);",
         "CREATE INDEX IF NOT EXISTS idx_chat_messages_thread ON chat_messages(thread_id);",
-        "CREATE INDEX IF NOT EXISTS idx_chat_summaries_thread ON chat_summaries(thread_id);"
+        "CREATE INDEX IF NOT EXISTS idx_chat_summaries_thread ON chat_summaries(thread_id);",
+        "CREATE INDEX IF NOT EXISTS idx_chat_thread_sources_thread ON chat_thread_sources(thread_id);",
+        "CREATE INDEX IF NOT EXISTS idx_chat_thread_sources_source ON chat_thread_sources(source_id);"
     ] # Removed trailing comma for syntax correctness
                        
     @classmethod
@@ -345,6 +356,7 @@ class CoreSchema:
             
             # Interaction & Usage (ย้ายมาไว้ข้างใน List)
             cls.CREATE_CHAT_THREADS_TABLE,
+            cls.CREATE_CHAT_THREAD_SOURCES_TABLE,
             cls.CREATE_CHAT_MESSAGES_TABLE,
             cls.CREATE_CHAT_SUMMARIES_TABLE
         ]  # <--- ย้ายมาปิดตรงนี้
