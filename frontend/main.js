@@ -38,7 +38,8 @@ class App {
         }
 
         const path = window.location.hash.replace('#', '') || 'plugins';
-        
+        console.log('Route called with path:', path);
+
         if (path === 'plugins') {
             this.renderPage('selection');
         } else if (path === 'paper') {
@@ -47,6 +48,8 @@ class App {
             this.renderPage('kru');
         } else if (path === 'manage') {
             this.renderPage('manage');
+        } else if (path === 'admin') {
+            this.renderPage('admin');
         } else {
             this.renderPage('selection');
         }
@@ -54,37 +57,49 @@ class App {
 
     async renderPage(pageId) {
         let pageElement;
-        
+        let pageInstance;
+
         switch (pageId) {
             case 'auth':
-                pageElement = await new AuthPage(this).render();
+                pageInstance = new AuthPage(this);
+                pageElement = await pageInstance.render();
                 break;
             case 'selection':
-                pageElement = await new PluginSelectionPage(this).render();
+                pageInstance = new PluginSelectionPage(this);
+                pageElement = await pageInstance.render();
                 break;
             case 'dashboard':
-                pageElement = await new DashboardPage(this).render();
+                pageInstance = new DashboardPage(this);
+                pageElement = await pageInstance.render();
                 break;
             case 'paper':
-                pageElement = await new PaperPlugin(this).render();
+                pageInstance = new PaperPlugin(this);
+                pageElement = await pageInstance.render();
                 break;
             case 'kru':
-                pageElement = await new KruPlugin(this).render();
+                pageInstance = new KruPlugin(this);
+                pageElement = await pageInstance.render();
                 break;
             case 'manage':
                 const { ManageProjectsPage } = await import('./src/pages/manage-projects.js');
-                pageElement = await new ManageProjectsPage(this).render();
+                pageInstance = new ManageProjectsPage(this);
+                pageElement = await pageInstance.render();
                 break;
             case 'admin':
-                pageElement = await new AdminDashboardPage(this).render();
+                pageInstance = new AdminDashboardPage(this);
+                pageElement = await pageInstance.render();
                 break;
         }
 
         if (pageElement) {
-            this.content.innerHTML = ''; 
+            this.content.innerHTML = '';
             this.content.appendChild(pageElement);
         }
-        
+
+        if (pageInstance) {
+            this.currentPage = pageInstance;
+        }
+
         if (window.initIcons) window.initIcons();
     }
 

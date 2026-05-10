@@ -16,11 +16,13 @@ export const API = {
         try {
             const response = await fetch(url, config);
             const data = await response.json();
-            
+
             if (!response.ok) {
-                throw new Error(data.detail || 'Something went wrong');
+                const detail = data.detail;
+                const errMsg = typeof detail === 'string' ? detail : JSON.stringify(detail);
+                throw new Error(errMsg || 'Something went wrong');
             }
-            
+
             return data;
         } catch (error) {
             console.error(`API Error [${endpoint}]:`, error);

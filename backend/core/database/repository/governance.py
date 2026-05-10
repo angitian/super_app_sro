@@ -129,7 +129,7 @@ class GovernanceRepository:
         """ดึงข้อมูลโปรเจกต์และไฟล์จริง (ดึงทั้งหมดเพื่อตรวจสอบ)"""
         # 1. ปรับ Query ให้ดึงโปรเจกต์ทั้งหมดที่มีในระบบก่อน (เพื่อหาว่าข้อมูลจริงอยู่ที่ไหน)
         projects_query = "SELECT id, project_name, user_id FROM core_projects ORDER BY id DESC"
-        sources_query = "SELECT id as source_id, project_id, filename, status, metadata_json FROM sources ORDER BY id DESC"
+        sources_query = "SELECT id, project_id, filename, status, metadata_json FROM sources ORDER BY id DESC"
 
         try:
             with self._get_conn() as conn:
